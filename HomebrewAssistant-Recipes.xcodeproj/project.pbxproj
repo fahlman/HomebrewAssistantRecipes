@@ -6,10 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		94E96CC82FA44D62004218AD /* Recipes */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Recipes;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXGroup section */
 		94E96CC12FA44D54004218AD = {
 			isa = PBXGroup;
 			children = (
+				94E96CC82FA44D62004218AD /* Recipes */,
 			);
 			sourceTree = "<group>";
 		};
