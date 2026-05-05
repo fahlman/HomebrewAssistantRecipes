@@ -7,9 +7,9 @@
 	objects = {
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		94E96CC82FA44D62004218AD /* Recipes */ = {
+		94A7AE4D2FA9FF4B005441E5 /* Homebrew Assistant Recipes */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Recipes;
+			path = "Homebrew Assistant Recipes";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -18,7 +18,7 @@
 		94E96CC12FA44D54004218AD = {
 			isa = PBXGroup;
 			children = (
-				94E96CC82FA44D62004218AD /* Recipes */,
+				94A7AE4D2FA9FF4B005441E5 /* Homebrew Assistant Recipes */,
 			);
 			sourceTree = "<group>";
 		};
@@ -31,7 +31,7 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 2640;
 			};
-			buildConfigurationList = 94E96CC52FA44D54004218AD /* Build configuration list for PBXProject "HomebrewAssistant-Recipes" */;
+			buildConfigurationList = 94E96CC52FA44D54004218AD /* Build configuration list for PBXProject "HomebrewAssistantRecipes" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -53,6 +53,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				DEVELOPMENT_TEAM = PUT2KYMV2W;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
@@ -60,13 +61,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				DEVELOPMENT_TEAM = PUT2KYMV2W;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		94E96CC52FA44D54004218AD /* Build configuration list for PBXProject "HomebrewAssistant-Recipes" */ = {
+		94E96CC52FA44D54004218AD /* Build configuration list for PBXProject "HomebrewAssistantRecipes" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				94E96CC62FA44D54004218AD /* Debug */,

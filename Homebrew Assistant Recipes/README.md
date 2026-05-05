@@ -1,2 +1,72 @@
 #  <#Title#>
 
+
+# Homebrew Assistant Recipes
+
+This repository contains public recipe packages used by Homebrew Assistant.
+
+Recipes describe how Homebrew Assistant can safely fetch, verify, and install third-party Wii homebrew from its original sources. Recipes do not contain bundled homebrew binaries.
+
+## Do not install recipe packages manually
+
+Recipe packages in this repository are used by Homebrew Assistant's official recipe catalog. They are not installed by downloading or opening a `.hbarecipe` folder directly.
+
+To install homebrew, open Homebrew Assistant and select the app you want in the Choose Homebrew step.
+
+## Repository layout
+
+```text
+Recipes/
+└── USB Loader GX.hbarecipe/
+    └── Contents/
+        ├── Recipe.plist
+        └── Resources/
+            └── en.lproj/
+                └── Recipe.strings
+```
+
+A `.hbarecipe` directory is a Homebrew Assistant recipe package. It uses a macOS-style `Contents` layout for clarity, but Homebrew Assistant installs recipes only from the official recipe catalog.
+
+## What recipes do
+
+A recipe can describe:
+
+- the user-facing name and summary for a homebrew app
+- where the app should be downloaded from
+- how the download should be verified
+- how an archive should be extracted
+- which files should be copied to the selected SD card
+- what instructions should be shown after installation
+
+Recipes are metadata and workflow instructions. They are not the homebrew app itself.
+
+## Trust and security model
+
+Homebrew Assistant does not trust a recipe simply because it exists in this repository or because a plist says it is public.
+
+The app is expected to install recipes through its official recipe catalog. Local recipe package import is not supported. Downloading a `.hbarecipe` folder manually is not the supported installation path.
+
+Recipe packages should be reviewed, validated, and distributed through the official catalog process before Homebrew Assistant presents them to users.
+
+## Contributing recipes
+
+Recipe contributions are welcome.
+
+Before opening a pull request, read:
+
+- `CONTRIBUTING.md`
+- `SECURITY.md`
+- `Documentation/RecipeFormatReference.md`
+
+At minimum, public recipes should:
+
+- use stable upstream download URLs
+- include SHA-256 checksums for remote downloads
+- install only to documented SD card paths
+- avoid absolute paths and parent-directory traversal
+- include English recipe strings
+- avoid bundling third-party homebrew binaries
+
+## License
+
+This repository is licensed under the MIT License. See `LICENSE` for details.
