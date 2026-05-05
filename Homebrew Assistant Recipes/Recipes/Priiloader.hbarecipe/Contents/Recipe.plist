@@ -1,12 +1,101 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!--
-   Priiloader.plist
-   HomebrewAssistantRecipes
-
-   Created by Ryan Fahlsing on 5/5/26.
-   Copyright (c) 2026 ___ORGANIZATIONNAME___. All rights reserved.
--->
 <plist version="1.0">
-<dict/>
+<dict>
+    <key>schemaVersion</key>
+    <integer>1</integer>
+
+    <key>id</key>
+    <string>priiloader</string>
+
+    <key>nameKey</key>
+    <string>recipe.priiloader.name</string>
+
+    <key>summaryKey</key>
+    <string>recipe.priiloader.summary</string>
+
+    <key>type</key>
+    <string>app</string>
+
+    <key>required</key>
+    <false/>
+
+    <key>enabledByDefault</key>
+    <false/>
+
+    <key>recipeVersion</key>
+    <string>1.0.0</string>
+
+    <key>contentVersion</key>
+    <string>0.10.0</string>
+
+    <key>recipeSource</key>
+    <string>public</string>
+
+    <key>downloads</key>
+    <array>
+        <dict>
+            <key>id</key>
+            <string>main</string>
+
+            <key>url</key>
+            <string>https://github.com/DacoTaco/priiloader/releases/download/0.10.0/Priiloader_v0_10.zip</string>
+
+            <key>filename</key>
+            <string>Priiloader_v0_10.zip</string>
+
+            <key>kind</key>
+            <string>archive</string>
+
+            <key>archiveFormat</key>
+            <string>zip</string>
+
+            <key>checksum</key>
+            <string>sha256:312881836bc62ae55d496a9caef987d19493f635e26079bc60ecde08a2a31c1d</string>
+
+            <key>required</key>
+            <true/>
+        </dict>
+    </array>
+
+    <key>extract</key>
+    <array>
+        <dict>
+            <key>downloadID</key>
+            <string>main</string>
+
+            <key>destination</key>
+            <string>staging/priiloader</string>
+        </dict>
+    </array>
+
+    <key>allowedRoots</key>
+    <array>
+        <string>apps/</string>
+    </array>
+
+    <key>copy</key>
+    <array>
+        <dict>
+            <key>from</key>
+            <string>staging/priiloader/apps/priiloader</string>
+
+            <key>to</key>
+            <string>apps/priiloader</string>
+
+            <key>kind</key>
+            <string>directory</string>
+
+            <key>overwrite</key>
+            <string>confirm</string>
+        </dict>
+    </array>
+
+    <key>postInstallInstructionKeys</key>
+    <array>
+        <string>recipe.priiloader.postinstall.1</string>
+        <string>recipe.priiloader.postinstall.2</string>
+        <string>recipe.priiloader.postinstall.3</string>
+    </array>
+</dict>
 </plist>
