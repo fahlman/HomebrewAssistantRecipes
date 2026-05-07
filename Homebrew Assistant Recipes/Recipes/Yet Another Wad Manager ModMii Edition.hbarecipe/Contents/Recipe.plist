@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!--
-   Recipe.plist
-   HomebrewAssistantRecipes
-
-   Created by Ryan Fahlsing on 5/6/26.
-   Copyright (c) 2026 ___ORGANIZATIONNAME___. All rights reserved.
--->
 <plist version="1.0">
-<dict/>
+<dict>
+    <key>schemaVersion</key>
+    <integer>1</integer>
+
+    <key>id</key>
+    <string>yawm-modmii-edition</string>
+
+    <key>name</key>
+    <string>YAWM ModMii Edition</string>
+
+    <key>summaryKey</key>
+    <string>recipe.yawm-modmii-edition.summary</string>
+
+    <key>requiredRecipeIDs</key>
+    <array/>
+
+    <key>recommendedRecipeIDs</key>
+    <array/>
+
+    <key>download</key>
+    <dict>
+        <key>baseURL</key>
+        <string>https://github.com/modmii/YAWM-ModMii-Edition/releases/download/1.0.1/</string>
+
+        <key>filename</key>
+        <string>yawmME.zip</string>
+
+        <key>checksumSHA256</key>
+        <string>022a9aae729b63fdc9bdac1f94379cd454f0802b7dd0b58d22f668073591e9d8</string>
+    </dict>
+</dict>
 </plist>

@@ -6,13 +6,13 @@
     <integer>1</integer>
 
     <key>id</key>
-    <string>yawm-modmii-edition</string>
+    <string>syscheck-modmii-edition</string>
 
     <key>name</key>
-    <string>YAWM ModMii Edition</string>
+    <string>SysCheck ModMii Edition</string>
 
     <key>summaryKey</key>
-    <string>recipe.yawm-modmii-edition.summary</string>
+    <string>recipe.syscheck-modmii-edition.summary</string>
 
     <key>requiredRecipeIDs</key>
     <array/>
@@ -23,13 +23,13 @@
     <key>download</key>
     <dict>
         <key>baseURL</key>
-        <string>https://github.com/modmii/YAWM-ModMii-Edition/releases/download/1.0.1/</string>
+        <string>https://github.com/modmii/SysCheck-ModMii-Edition/releases/download/2.5.0/</string>
 
         <key>filename</key>
-        <string>yawmME.zip</string>
+        <string>SysCheckME.zip</string>
 
         <key>checksumSHA256</key>
-        <string>022a9aae729b63fdc9bdac1f94379cd454f0802b7dd0b58d22f668073591e9d8</string>
+        <string>5dfa3dd39c517e8d1b00f77e1718582b8b6e57541c0824f0ec199b37f214c4cb</string>
     </dict>
 </dict>
 </plist>

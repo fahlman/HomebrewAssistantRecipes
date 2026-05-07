@@ -6,94 +6,30 @@
     <integer>1</integer>
 
     <key>id</key>
-    <string>usbloadergx</string>
+    <string>usb-loader-gx</string>
 
-    <key>nameKey</key>
-    <string>recipe.usbloadergx.name</string>
+    <key>name</key>
+    <string>USB Loader GX</string>
 
     <key>summaryKey</key>
-    <string>recipe.usbloadergx.summary</string>
+    <string>recipe.usb-loader-gx.summary</string>
 
-    <key>type</key>
-    <string>app</string>
+    <key>requiredRecipeIDs</key>
+    <array/>
 
-    <key>required</key>
-    <false/>
+    <key>recommendedRecipeIDs</key>
+    <array/>
 
-    <key>enabledByDefault</key>
-    <true/>
+    <key>download</key>
+    <dict>
+        <key>baseURL</key>
+        <string>https://github.com/wiidev/usbloadergx/releases/download/v4.0-r1283/</string>
 
-    <key>recipeVersion</key>
-    <string>1.0.0</string>
+        <key>filename</key>
+        <string>usbloadergx_r1283.zip</string>
 
-    <key>contentVersion</key>
-    <string>4.0-r1283</string>
-
-    <key>recipeSource</key>
-    <string>public</string>
-
-    <key>downloads</key>
-    <array>
-        <dict>
-            <key>id</key>
-            <string>main</string>
-
-            <key>url</key>
-            <string>https://github.com/wiidev/usbloadergx/releases/download/v4.0-r1283/usbloadergx_r1283.zip</string>
-
-            <key>filename</key>
-            <string>usbloadergx_r1283.zip</string>
-
-            <key>kind</key>
-            <string>archive</string>
-
-            <key>archiveFormat</key>
-            <string>zip</string>
-
-            <key>checksum</key>
-            <string>sha256:83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2</string>
-
-            <key>required</key>
-            <true/>
-        </dict>
-    </array>
-
-    <key>extract</key>
-    <array>
-        <dict>
-            <key>downloadID</key>
-            <string>main</string>
-
-            <key>destination</key>
-            <string>staging/usbloadergx</string>
-        </dict>
-    </array>
-
-    <key>allowedRoots</key>
-    <array>
-        <string>apps/</string>
-    </array>
-
-    <key>copy</key>
-    <array>
-        <dict>
-            <key>from</key>
-            <string>staging/usbloadergx/apps/usbloader_gx</string>
-
-            <key>to</key>
-            <string>apps/usbloader_gx</string>
-
-            <key>kind</key>
-            <string>directory</string>
-
-            <key>overwrite</key>
-            <string>confirm</string>
-        </dict>
-    </array>
-
-    <key>postInstallInstructionKeys</key>
-    <array>
-        <string>recipe.usbloadergx.postinstall.1</string>
-    </array>
+        <key>checksumSHA256</key>
+        <string>83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2</string>
+    </dict>
 </dict>
 </plist>

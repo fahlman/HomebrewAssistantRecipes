@@ -1,289 +1,44 @@
-# Homebrew Assistant Recipe Reference
-
-A Homebrew Assistant Recipe is a property list file that describes how Homebrew Assistant should present, download, verify, extract, and install a Wii homebrew package.
-
-Recipes are metadata and workflow instructions. They are not the homebrew app itself.
-
-## Top-level keys
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `schemaVersion` | Integer | Yes | Version of the recipe schema used by this file. Allows Homebrew Assistant to evolve the format over time. |
-| `id` | String | Yes | Stable machine-readable identifier for the recipe. Should be lowercase and unique, such as `usbloadergx`. |
-| `nameKey` | String | Yes | Localization key for the user-facing recipe name. |
-| `summaryKey` | String | Yes | Localization key for the short user-facing recipe summary. |
-| `type` | String | Yes | Declares what kind of item the recipe installs. |
-| `required` | Boolean | Yes | Whether this recipe is mandatory for the workflow. |
-| `enabledByDefault` | Boolean | Yes | Whether this recipe is selected by default when optional. |
-| `recipeVersion` | String | Yes | Version of the recipe metadata itself. |
-| `contentVersion` | String | Yes | Version of the homebrew content this recipe installs. |
-| `recipeSource` | String | Yes | Describes where the recipe definition came from. |
-| `downloads` | Array of dictionaries | Usually | Download instructions for files needed by the recipe. |
-| `extract` | Array of dictionaries | Optional | Extraction instructions for downloaded archives. |
-| `allowedRoots` | Array of strings | Recommended | SD card root paths this recipe is allowed to write into. |
-| `copy` | Array of dictionaries | Usually | Copy/install instructions from staging to the SD card. |
-| `postInstallInstructionKeys` | Array of strings | Optional | Localization keys for instructions shown after installation. |
-
-## String values
-
-### `type`
-
-Describes the kind of thing the recipe installs.
-
-| Value | Meaning |
-|---|---|
-| `app` | Installs a Homebrew Channel app, usually under `apps/<app_id>/`. |
-
-Potential future values could include `asset`, `channel`, `theme`, or `configuration`, but the visible recipe currently uses only `app`.
-
-### `recipeSource`
-
-Describes where the recipe metadata came from.
-
-| Value | Meaning |
-|---|---|
-| `bundled` | The recipe ships with Homebrew Assistant or is included in the app's curated recipe set. |
-
-Possible future values could include:
-
-| Value | Meaning |
-|---|---|
-| `remote` | The recipe was loaded from the official Homebrew Assistant Recipe repository. |
-| `user` | The recipe was imported or created by the user. |
-
-## `downloads` entries
-
-Each item in the `downloads` array describes one file Homebrew Assistant should download.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `id` | String | Yes | Local identifier for this download. Other sections, such as `extract`, refer to this value. |
-| `url` | String | Yes | Source URL for the file. |
-| `filename` | String | Yes | Local filename to use after download. |
-| `kind` | String | Yes | Describes what kind of downloaded file this is. |
-| `archiveFormat` | String | Required when `kind` is `archive` | Archive format used by the downloaded file. |
-| `checksum` | String | Strongly recommended | Expected checksum for verification. |
-| `required` | Boolean | Yes | Whether installation should fail if this download is unavailable or invalid. |
-
-### `downloads.kind`
-
-| Value | Meaning |
-|---|---|
-| `archive` | The downloaded file is an archive that must be extracted before installation. |
-
-Possible future values could include:
-
-| Value | Meaning |
-|---|---|
-| `file` | The downloaded item is a single file copied directly without extraction. |
-
-### `downloads.archiveFormat`
-
-| Value | Meaning |
-|---|---|
-| `zip` | ZIP archive. |
-
-Possible future values could include:
-
-| Value | Meaning |
-|---|---|
-| `tar` | TAR archive. |
-| `tar.gz` | Gzipped TAR archive. |
-| `7z` | 7-Zip archive. |
-
-### `downloads.checksum`
-
-Format:
-
-```text
-algorithm:hexDigest
-```
-
-Example:
-
-```text
-sha256:83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2
-```
-
-| Algorithm | Meaning |
-|---|---|
-| `sha256` | SHA-256 checksum. Preferred for recipe downloads. |
-
-## `extract` entries
-
-Each item in the `extract` array describes how to extract a downloaded archive.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `downloadID` | String | Yes | Refers to the `id` of a download entry. |
-| `destination` | String | Yes | Internal staging destination where the archive should be extracted. |
-
-Example:
-
-```xml
-<key>downloadID</key>
-<string>main</string>
-
-<key>destination</key>
-<string>staging/usbloadergx</string>
-```
-
-`destination` should point to a staging path, not directly to the SD card.
-
-## `allowedRoots`
-
-`allowedRoots` is an array of SD card root-relative paths the recipe is permitted to write into.
-
-Example:
-
-```xml
-<key>allowedRoots</key>
-<array>
-    <string>apps/</string>
-</array>
-```
-
-| Value | Meaning |
-|---|---|
-| `apps/` | The recipe may install files under the Homebrew Channel apps directory. |
-
-Possible future values could include:
-
-| Value | Meaning |
-|---|---|
-| `private/` | Wii private data directory. |
-| `wad/` | WAD storage directory. |
-| `config/` | Configuration directory. |
-| `usb-loader/` | USB loader configuration or asset directory. |
-
-The exact allowed values should stay intentionally narrow. Recipes should not be allowed to write arbitrary root-level paths unless the app explicitly supports and validates them.
-
-## `copy` entries
-
-Each item in the `copy` array describes one filesystem copy operation from staging to the SD card.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `from` | String | Yes | Source path, usually inside `staging/`. |
-| `to` | String | Yes | Destination path relative to the SD card root. |
-| `kind` | String | Yes | Type of item being copied. |
-| `overwrite` | String | Yes | Defines behavior when the destination already exists. |
-
-### `copy.kind`
-
-| Value | Meaning |
-|---|---|
-| `directory` | Copy a directory and its contents. |
-
-Possible future values could include:
-
-| Value | Meaning |
-|---|---|
-| `file` | Copy a single file. |
-
-### `copy.overwrite`
-
-| Value | Meaning |
-|---|---|
-| `confirm` | Ask the user before replacing an existing destination. |
-
-Possible future values could include:
-
-| Value | Meaning |
-|---|---|
-| `never` | Do not overwrite an existing file or directory. Treat the existing destination as a conflict. |
-| `always` | Replace the existing destination without asking. Should be used sparingly. |
-| `merge` | Merge directory contents without deleting unrelated existing files. |
-| `backup` | Preserve the existing destination by renaming or copying it before installing the new content. |
-
-For safety, `confirm` is a good default for third-party homebrew apps.
-
-## `postInstallInstructionKeys`
-
-An array of localization keys for follow-up instructions shown after the recipe is installed.
-
-Example:
-
-```xml
-<key>postInstallInstructionKeys</key>
-<array>
-    <string>recipe.usbloadergx.postinstall.1</string>
-</array>
-```
-
-Each string should correspond to a localized user-facing instruction.
-
-Example meaning:
-
-| Key | Meaning |
-|---|---|
-| `recipe.usbloadergx.postinstall.1` | First post-install instruction for USB Loader GX. |
-
-## Recommended validation rules
-
-A recipe should be rejected or marked invalid if:
-
-| Rule | Reason |
-|---|---|
-| `schemaVersion` is missing or unsupported | Prevents parsing incompatible recipe formats. |
-| `id` is missing or not unique | Recipes need stable identifiers. |
-| `downloads[].checksum` is missing for remote downloads | Prevents silent tampering or corrupted downloads. |
-| `extract[].downloadID` does not match a download `id` | Extraction would reference a nonexistent file. |
-| `copy[].to` is outside `allowedRoots` | Prevents recipes from writing unexpected SD card paths. |
-| `copy[].from` does not point inside staging | Prevents recipes from copying arbitrary local files. |
-| `overwrite` uses an unknown value | Prevents unsafe default behavior. |
-| `archiveFormat` uses an unsupported value | Prevents failed or unsafe extraction. |
-
-## Example: USB Loader GX
-
-```xml
-<key>id</key>
-<string>usbloadergx</string>
-
-<key>type</key>
-<string>app</string>
-
-<key>contentVersion</key>
-<string>4.0-r1283</string>
-
-<key>recipeSource</key>
-<string>bundled</string>
-```
-
-This describes an optional Homebrew Channel app recipe for USB Loader GX. It downloads a ZIP archive, verifies it with SHA-256, extracts it into staging, and copies the app directory to:
-
-```text
-apps/usbloader_gx
-```
-
-on the selected SD card.
-
 # Homebrew Assistant Recipe Format Reference
 
-This document describes the public Homebrew Assistant Recipe format for contributors who want to create or review recipes.
+This document describes the public Homebrew Assistant recipe package format for contributors who want to create or review recipes.
 
-A Homebrew Assistant Recipe is a property list file that describes how Homebrew Assistant should present, download, verify, extract, and install a Wii homebrew package.
+## Package layout
 
-Recipes are metadata and workflow instructions. They are not the homebrew app itself. Third-party homebrew files should come from their original source, and recipes should describe how Homebrew Assistant can safely fetch and install those files.
+A recipe package should use this layout:
 
-## What recipes are for
+```text
+USB Loader GX.hbarecipe/
+  Contents/
+    Recipe.plist
+    Resources/
+      en.lproj/
+        Recipe.strings
+      fr.lproj/
+        Recipe.strings
+```
+
+`Contents/Recipe.plist` is the language-neutral recipe manifest.
+
+`Contents/Resources/<language>.lproj/Recipe.strings` contains localized user-facing text referenced by keys in the manifest.
+
+## Recipe purpose
+
+A recipe package is a bundle directory with the `.hbarecipe` extension. Its canonical manifest is `Contents/Recipe.plist`.
+
+Recipes are declarative metadata and workflow instructions. They are not the homebrew app itself, and they should not contain bundled homebrew binaries or files. Third-party homebrew files should come from their original source.
 
 Recipes let Homebrew Assistant support homebrew apps without hard-coding every app-specific workflow into the app binary.
 
 A recipe can describe:
 
-- the user-facing name and summary for a homebrew app
-- where the app should be downloaded from
+- the user-facing app name and summary
+- where Homebrew Assistant can fetch the app or component
 - how the download should be verified
-- how an archive should be extracted
-- which files should be copied to the selected SD card
-- what instructions should be shown after installation
-
-A recipe should not contain bundled homebrew binaries or files. It should describe where those files come from and how to install them safely.
+- required or recommended related recipes
 
 ## Minimal recipe example
 
-This example shows the basic shape of a recipe. Real recipes should include a checksum for every remote download.
+This example shows the basic shape of a recipe. Public recipes must include a SHA-256 checksum for the download.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -294,90 +49,31 @@ This example shows the basic shape of a recipe. Real recipes should include a ch
     <integer>1</integer>
 
     <key>id</key>
-    <string>exampleapp</string>
+    <string>example-app</string>
 
-    <key>nameKey</key>
-    <string>recipe.exampleapp.name</string>
+    <key>name</key>
+    <string>Example App</string>
 
     <key>summaryKey</key>
-    <string>recipe.exampleapp.summary</string>
+    <string>recipe.example-app.summary</string>
 
-    <key>type</key>
-    <string>app</string>
+    <key>requiredRecipeIDs</key>
+    <array/>
 
-    <key>required</key>
-    <false/>
+    <key>recommendedRecipeIDs</key>
+    <array/>
 
-    <key>enabledByDefault</key>
-    <true/>
+    <key>download</key>
+    <dict>
+        <key>baseURL</key>
+        <string>https://example.com/releases/</string>
 
-    <key>recipeVersion</key>
-    <string>1.0.0</string>
+        <key>filename</key>
+        <string>exampleapp.zip</string>
 
-    <key>contentVersion</key>
-    <string>1.0.0</string>
-
-    <key>recipeSource</key>
-    <string>public</string>
-
-    <key>downloads</key>
-    <array>
-        <dict>
-            <key>id</key>
-            <string>main</string>
-
-            <key>url</key>
-            <string>https://example.com/exampleapp.zip</string>
-
-            <key>filename</key>
-            <string>exampleapp.zip</string>
-
-            <key>kind</key>
-            <string>archive</string>
-
-            <key>archiveFormat</key>
-            <string>zip</string>
-
-            <key>checksum</key>
-            <string>sha256:example-checksum-goes-here</string>
-
-            <key>required</key>
-            <true/>
-        </dict>
-    </array>
-
-    <key>extract</key>
-    <array>
-        <dict>
-            <key>downloadID</key>
-            <string>main</string>
-
-            <key>destination</key>
-            <string>staging/exampleapp</string>
-        </dict>
-    </array>
-
-    <key>allowedRoots</key>
-    <array>
-        <string>apps/</string>
-    </array>
-
-    <key>copy</key>
-    <array>
-        <dict>
-            <key>from</key>
-            <string>staging/exampleapp/apps/exampleapp</string>
-
-            <key>to</key>
-            <string>apps/exampleapp</string>
-
-            <key>kind</key>
-            <string>directory</string>
-
-            <key>overwrite</key>
-            <string>confirm</string>
-        </dict>
-    </array>
+        <key>checksumSHA256</key>
+        <string>83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2</string>
+    </dict>
 </dict>
 </plist>
 ```
@@ -386,615 +82,171 @@ This example shows the basic shape of a recipe. Real recipes should include a ch
 
 | Key | Type | Required | Description |
 |---|---:|---:|---|
-| `schemaVersion` | Integer | Yes | Version of the recipe format used by this file. Allows Homebrew Assistant to evolve the format over time while still recognizing older recipes. |
-| `id` | String | Yes | Stable machine-readable identifier for the recipe. Should be lowercase, unique, and suitable for filenames or paths, such as `usbloadergx`. |
-| `nameKey` | String | Yes | Localization key for the user-facing recipe name. |
-| `summaryKey` | String | Yes | Localization key for the short user-facing recipe summary. |
-| `type` | String | Yes | Declares what kind of item the recipe installs. See `type` values below. |
-| `required` | Boolean | Yes | Whether this recipe is mandatory for the workflow. Public homebrew app recipes are usually optional, so this is usually `false`. |
-| `enabledByDefault` | Boolean | Yes | Whether this recipe is selected by default when optional. |
-| `recipeVersion` | String | Yes | Version of the recipe metadata itself. Increment this when the recipe changes, even if the downloaded homebrew app version does not change. |
-| `contentVersion` | String | Yes | Version of the homebrew content this recipe installs. This should match the upstream project version when possible. |
-| `recipeSource` | String | Yes | Describes where the recipe definition came from. See `recipeSource` values below. |
-| `downloads` | Array of dictionaries | Usually | Download instructions for files needed by the recipe. |
-| `extract` | Array of dictionaries | Optional | Extraction instructions for downloaded archives. Required when a recipe downloads an archive that must be extracted. |
-| `allowedRoots` | Array of strings | Recommended | SD card root paths this recipe is allowed to write into. |
-| `copy` | Array of dictionaries | Usually | Copy/install instructions from staging to the SD card. |
-| `postInstallInstructionKeys` | Array of strings | Optional | Localization keys for instructions shown after installation. |
+| `schemaVersion` | Integer | Yes | Version of the recipe format used by this file. Use whole numbers only. The current schema version is `1`. |
+| `id` | String | Yes | Stable machine-readable identifier for the recipe. Use lowercase ASCII letters, numbers, and hyphens only. |
+| `name` | String | Yes | Literal display name of the homebrew app or project, such as `USB Loader GX` or `Priiloader`. Homebrew app names are treated as proper names and should not usually be localized. |
+| `summaryKey` | String | Yes | Localization key for the short user-facing recipe summary. Match the recipe `id` in localization keys where practical. |
+| `requiredRecipeIDs` | Array of strings | Yes | Recipe IDs that this recipe depends on. Use an empty array when there are none. |
+| `recommendedRecipeIDs` | Array of strings | Yes | Optional related recipe IDs Homebrew Assistant should suggest. Use an empty array when there are none. |
+| `download` | Dictionary | Yes | The ZIP file Homebrew Assistant should download and verify. |
 
-## Allowed string values
+## Localized strings
 
-### `type`
+Recipe names should be literal, non-localized project names stored in `name`.
 
-Describes the kind of thing the recipe installs.
+Localized user-facing prose should use keys that resolve through `Contents/Resources/<language>.lproj/Recipe.strings`.
 
-| Value | Meaning |
+| Field | Purpose |
 |---|---|
-| `app` | Installs a Homebrew Channel app, usually under `apps/<app_id>/`. |
+| `summaryKey` | Short description shown during recipe selection. |
 
-Only documented values should be used. Do not invent new `type` values in public recipes unless Homebrew Assistant has added support for them.
+Example `Recipe.strings`:
 
-### `recipeSource`
-
-Describes where the recipe metadata came from.
-
-| Value | Meaning |
-|---|---|
-| `bundled` | The recipe ships with Homebrew Assistant or is included in the app's curated built-in recipe set. |
-| `public` | The recipe came from the public Homebrew Assistant Recipes repository. |
-| `user` | The recipe was imported or created locally by the user. |
-
-Public recipe submissions should normally use `public`.
-
-## `downloads` entries
-
-Each item in the `downloads` array describes one file Homebrew Assistant should download.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `id` | String | Yes | Local identifier for this download. Other sections, such as `extract`, refer to this value. |
-| `url` | String | Yes | Source URL for the file. Prefer stable upstream release URLs. |
-| `filename` | String | Yes | Local filename to use after download. |
-| `kind` | String | Yes | Describes what kind of downloaded file this is. See `downloads.kind` values below. |
-| `archiveFormat` | String | Required when `kind` is `archive` | Archive format used by the downloaded file. |
-| `checksum` | String | Strongly recommended | Expected checksum for verification. Public recipes should include this for every remote download. |
-| `required` | Boolean | Yes | Whether installation should fail if this download is unavailable or invalid. |
-
-### `downloads.kind`
-
-| Value | Meaning |
-|---|---|
-| `archive` | The downloaded file is an archive that must be extracted before installation. |
-| `file` | The downloaded item is a single file copied directly without extraction. |
-
-### `downloads.archiveFormat`
-
-| Value | Meaning |
-|---|---|
-| `zip` | ZIP archive. |
-
-Only documented archive formats should be used. Additional archive formats require explicit app support before they can be used in public recipes.
-
-### `downloads.checksum`
-
-Format:
-
-```text
-algorithm:hexDigest
+```strings
+"recipe.example-app.summary" = "Install Example App to your SD card.";
 ```
 
-Example:
+## Related recipes
 
-```text
-sha256:83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2
-```
-
-| Algorithm | Meaning |
-|---|---|
-| `sha256` | SHA-256 checksum. Preferred for recipe downloads. |
-
-Public recipes should use SHA-256 checksums for remote downloads whenever possible.
-
-## `extract` entries
-
-Each item in the `extract` array describes how to extract a downloaded archive.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `downloadID` | String | Yes | Refers to the `id` of a download entry. |
-| `destination` | String | Yes | Internal staging destination where the archive should be extracted. |
-
-Example:
+Every recipe must include `requiredRecipeIDs` and `recommendedRecipeIDs`, even when they are empty.
 
 ```xml
-<key>downloadID</key>
-<string>main</string>
+<key>requiredRecipeIDs</key>
+<array/>
 
-<key>destination</key>
-<string>staging/usbloadergx</string>
+<key>recommendedRecipeIDs</key>
+<array/>
 ```
 
-`destination` should point to a staging path, not directly to the SD card.
+Both arrays contain recipe `id` values, not display names or filenames.
 
-## `allowedRoots`
+### `requiredRecipeIDs`
 
-`allowedRoots` is an array of SD card root-relative paths the recipe is permitted to write into.
+`requiredRecipeIDs` lists recipe IDs that are required for the selected recipe to work correctly.
 
-Example:
+### `recommendedRecipeIDs`
+
+`recommendedRecipeIDs` lists optional related recipe IDs.
+
+### Related recipe rules
+
+- Referenced IDs must match known recipe `id` values.
+- A recipe must not reference its own `id`.
+- Duplicate IDs in the same array are invalid.
+- The same ID must not appear in both `requiredRecipeIDs` and `recommendedRecipeIDs` for the same recipe.
+
+## `download` dictionary
+
+The `download` dictionary describes the ZIP file Homebrew Assistant should download.
+
+Homebrew Assistant forms the download URL by appending `filename` to `baseURL`.
 
 ```xml
-<key>allowedRoots</key>
-<array>
-    <string>apps/</string>
-</array>
-```
-
-| Value | Meaning |
-|---|---|
-| `apps/` | The recipe may install files under the Homebrew Channel apps directory. |
-
-The exact allowed values should stay intentionally narrow. Recipes should not be allowed to write arbitrary root-level paths unless the app explicitly supports and validates them.
-
-## `copy` entries
-
-Each item in the `copy` array describes one filesystem copy operation from staging to the SD card.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `from` | String | Yes | Source path, usually inside `staging/`. |
-| `to` | String | Yes | Destination path relative to the SD card root. Must be under one of the paths listed in `allowedRoots`. |
-| `kind` | String | Yes | Type of item being copied. See `copy.kind` values below. |
-| `overwrite` | String | Yes | Defines behavior when the destination already exists. See `copy.overwrite` values below. |
-
-### `copy.kind`
-
-| Value | Meaning |
-|---|---|
-| `directory` | Copy a directory and its contents. |
-| `file` | Copy a single file. |
-
-### `copy.overwrite`
-
-| Value | Meaning |
-|---|---|
-| `confirm` | Ask the user before replacing an existing destination. |
-| `never` | Do not overwrite an existing file or directory. Treat the existing destination as a conflict. |
-| `always` | Replace the existing destination without asking. Should be used sparingly. |
-| `merge` | Merge directory contents without deleting unrelated existing files. |
-| `backup` | Preserve the existing destination by renaming or copying it before installing the new content. |
-
-For safety, `confirm` is a good default for third-party homebrew apps.
-
-## `postInstallInstructionKeys`
-
-An array of localization keys for follow-up instructions shown after the recipe is installed.
-
-Example:
-
-```xml
-<key>postInstallInstructionKeys</key>
-<array>
-    <string>recipe.usbloadergx.postinstall.1</string>
-</array>
-```
-
-Each string should correspond to a localized user-facing instruction.
-
-Example meaning:
-
-| Key | Meaning |
-|---|---|
-| `recipe.usbloadergx.postinstall.1` | First post-install instruction for USB Loader GX. |
-
-## Path rules
-
-Recipe paths should be predictable, root-relative, and constrained.
-
-- `extract.destination` should point into a staging directory, such as `staging/exampleapp`.
-- `copy.from` should usually point somewhere inside staging.
-- `copy.to` should be relative to the SD card root.
-- `copy.to` must be under one of the directories listed in `allowedRoots`.
-- Public recipes should not use absolute paths.
-- Public recipes should not use parent-directory traversal such as `../`.
-
-## Versioning rules
-
-Use `recipeVersion` and `contentVersion` for different purposes.
-
-| Key | Meaning | When to change it |
-|---|---|---|
-| `recipeVersion` | Version of the recipe metadata. | Change this when the recipe changes, such as a new download URL, checksum, copy path, or post-install instruction. |
-| `contentVersion` | Version of the upstream homebrew content. | Change this when the homebrew app version changes. |
-
-For example, if the USB Loader GX download URL changes but still points to the same USB Loader GX release, increment `recipeVersion` but keep `contentVersion` the same.
-
-## Validation checklist
-
-A recipe should be rejected or marked invalid if:
-
-| Rule | Reason |
-|---|---|
-| `schemaVersion` is missing or unsupported | Prevents parsing incompatible recipe formats. |
-| `id` is missing or not unique | Recipes need stable identifiers. |
-| `downloads[].checksum` is missing for remote downloads | Prevents silent tampering or corrupted downloads. |
-| `extract[].downloadID` does not match a download `id` | Extraction would reference a nonexistent file. |
-| `copy[].to` is outside `allowedRoots` | Prevents recipes from writing unexpected SD card paths. |
-| `copy[].from` does not point inside staging | Prevents recipes from copying arbitrary local files. |
-| `overwrite` uses an unknown value | Prevents unsafe default behavior. |
-| `archiveFormat` uses an unsupported value | Prevents failed or unsafe extraction. |
-| A path is absolute or contains `../` | Prevents recipes from escaping the intended staging or SD card directories. |
-
-## Example: USB Loader GX
-
-```xml
-<key>id</key>
-<string>usbloadergx</string>
-
-<key>type</key>
-<string>app</string>
-
-<key>contentVersion</key>
-<string>4.0-r1283</string>
-
-<key>recipeSource</key>
-<string>bundled</string>
-```
-
-This describes an optional Homebrew Channel app recipe for USB Loader GX. It downloads a ZIP archive, verifies it with SHA-256, extracts it into staging, and copies the app directory to:
-
-```text
-apps/usbloader_gx
-```
-
-on the selected SD card.
-
-# Homebrew Assistant Recipe Format Reference
-
-This document describes the public Homebrew Assistant Recipe format for contributors who want to create or review recipes.
-
-A Homebrew Assistant Recipe is a property list file that describes how Homebrew Assistant should present, download, verify, extract, and install a Wii homebrew package.
-
-Recipes are metadata and workflow instructions. They are not the homebrew app itself. Homebrew Assistant does not bundle public recipes with the app, and the security model does not allow users to import local recipes. Public recipes are expected to come from the Homebrew Assistant Recipes repository.
-
-Third-party homebrew files should come from their original source. Recipes should describe how Homebrew Assistant can safely fetch, verify, and install those files.
-
-## What recipes are for
-
-Recipes let Homebrew Assistant support homebrew apps without hard-coding every app-specific workflow into the app binary.
-
-A recipe can describe:
-
-- the user-facing name and summary for a homebrew app
-- where the app should be downloaded from
-- how the download should be verified
-- how an archive should be extracted
-- which files should be copied to the selected SD card
-- what instructions should be shown after installation
-
-A recipe should not contain bundled homebrew binaries or files. It should describe where those files come from and how to install them safely.
-
-## Minimal recipe example
-
-This example shows the basic shape of a recipe. Real recipes should include a checksum for every remote download.
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
+<key>download</key>
 <dict>
-    <key>schemaVersion</key>
-    <integer>1</integer>
+    <key>baseURL</key>
+    <string>https://example.com/releases/</string>
 
-    <key>id</key>
-    <string>exampleapp</string>
+    <key>filename</key>
+    <string>exampleapp.zip</string>
 
-    <key>nameKey</key>
-    <string>recipe.exampleapp.name</string>
-
-    <key>summaryKey</key>
-    <string>recipe.exampleapp.summary</string>
-
-    <key>type</key>
-    <string>app</string>
-
-    <key>required</key>
-    <false/>
-
-    <key>enabledByDefault</key>
-    <true/>
-
-    <key>recipeVersion</key>
-    <string>1.0.0</string>
-
-    <key>contentVersion</key>
-    <string>1.0.0</string>
-
-    <key>recipeSource</key>
-    <string>public</string>
-
-    <key>downloads</key>
-    <array>
-        <dict>
-            <key>id</key>
-            <string>main</string>
-
-            <key>url</key>
-            <string>https://example.com/exampleapp.zip</string>
-
-            <key>filename</key>
-            <string>exampleapp.zip</string>
-
-            <key>kind</key>
-            <string>archive</string>
-
-            <key>archiveFormat</key>
-            <string>zip</string>
-
-            <key>checksum</key>
-            <string>sha256:example-checksum-goes-here</string>
-
-            <key>required</key>
-            <true/>
-        </dict>
-    </array>
-
-    <key>extract</key>
-    <array>
-        <dict>
-            <key>downloadID</key>
-            <string>main</string>
-
-            <key>destination</key>
-            <string>staging/exampleapp</string>
-        </dict>
-    </array>
-
-    <key>allowedRoots</key>
-    <array>
-        <string>apps/</string>
-    </array>
-
-    <key>copy</key>
-    <array>
-        <dict>
-            <key>from</key>
-            <string>staging/exampleapp/apps/exampleapp</string>
-
-            <key>to</key>
-            <string>apps/exampleapp</string>
-
-            <key>kind</key>
-            <string>directory</string>
-
-            <key>overwrite</key>
-            <string>confirm</string>
-        </dict>
-    </array>
+    <key>checksumSHA256</key>
+    <string>83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2</string>
 </dict>
-</plist>
 ```
-
-## Top-level keys
 
 | Key | Type | Required | Description |
 |---|---:|---:|---|
-| `schemaVersion` | Integer | Yes | Version of the recipe format used by this file. Allows Homebrew Assistant to evolve the format over time while still recognizing older recipes. |
-| `id` | String | Yes | Stable machine-readable identifier for the recipe. Should be lowercase, unique, and suitable for filenames or paths, such as `usbloadergx`. |
-| `nameKey` | String | Yes | Localization key for the user-facing recipe name. |
-| `summaryKey` | String | Yes | Localization key for the short user-facing recipe summary. |
-| `type` | String | Yes | Declares what kind of item the recipe installs. See `type` values below. |
-| `required` | Boolean | Yes | Whether this recipe is mandatory for the workflow. Public homebrew app recipes are usually optional, so this is usually `false`. |
-| `enabledByDefault` | Boolean | Yes | Whether this recipe is selected by default when optional. |
-| `recipeVersion` | String | Yes | Version of the recipe metadata itself. Increment this when the recipe changes, even if the downloaded homebrew app version does not change. |
-| `contentVersion` | String | Yes | Version of the homebrew content this recipe installs. This should match the upstream project version when possible. |
-| `recipeSource` | String | Yes | Describes where the recipe definition came from. Public recipes should use `public`. |
-| `downloads` | Array of dictionaries | Usually | Download instructions for files needed by the recipe. |
-| `extract` | Array of dictionaries | Optional | Extraction instructions for downloaded archives. Required when a recipe downloads an archive that must be extracted. |
-| `allowedRoots` | Array of strings | Recommended | SD card root paths this recipe is allowed to write into. |
-| `copy` | Array of dictionaries | Usually | Copy/install instructions from staging to the SD card. |
-| `postInstallInstructionKeys` | Array of strings | Optional | Localization keys for instructions shown after installation. |
+| `baseURL` | String | Yes | HTTPS base URL for the download. Must end with `/` and must not contain a query string. |
+| `filename` | String | Yes | ZIP filename exactly as it appears in the valid download URL. Must be a filename only, not a path. |
+| `checksumSHA256` | String | Yes | Lowercase SHA-256 checksum for the downloaded ZIP file. Must be exactly 64 hexadecimal characters. |
 
-## Allowed string values
+`filename` must end in `.zip`, case-insensitively.
 
-### `type`
+`checksumSHA256` must match the downloaded ZIP file.
 
-Describes the kind of thing the recipe installs.
+To generate a SHA-256 checksum on macOS:
 
-| Value | Meaning |
-|---|---|
-| `app` | Installs a Homebrew Channel app, usually under `apps/<app_id>/`. |
-
-Only documented values should be used. Do not invent new `type` values in public recipes unless Homebrew Assistant has added support for them.
-
-### `recipeSource`
-
-Describes where the recipe metadata came from.
-
-| Value | Meaning |
-|---|---|
-| `public` | The recipe came from the public Homebrew Assistant Recipes repository. |
-
-Public recipe submissions should use `public`. Homebrew Assistant does not support bundled public recipes or user-imported local recipes.
-
-## `downloads` entries
-
-Each item in the `downloads` array describes one file Homebrew Assistant should download.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `id` | String | Yes | Local identifier for this download. Other sections, such as `extract`, refer to this value. |
-| `url` | String | Yes | Source URL for the file. Prefer stable upstream release URLs. |
-| `filename` | String | Yes | Local filename to use after download. |
-| `kind` | String | Yes | Describes what kind of downloaded file this is. See `downloads.kind` values below. |
-| `archiveFormat` | String | Required when `kind` is `archive` | Archive format used by the downloaded file. |
-| `checksum` | String | Strongly recommended | Expected checksum for verification. Public recipes should include this for every remote download. |
-| `required` | Boolean | Yes | Whether installation should fail if this download is unavailable or invalid. |
-
-### `downloads.kind`
-
-| Value | Meaning |
-|---|---|
-| `archive` | The downloaded file is an archive that must be extracted before installation. |
-| `file` | The downloaded item is a single file copied directly without extraction. |
-
-### `downloads.archiveFormat`
-
-| Value | Meaning |
-|---|---|
-| `zip` | ZIP archive. |
-
-Only documented archive formats should be used. Additional archive formats require explicit app support before they can be used in public recipes.
-
-### `downloads.checksum`
-
-Format:
-
-```text
-algorithm:hexDigest
+```zsh
+shasum -a 256 exampleapp.zip
 ```
 
-Example:
+Use the 64-character hexadecimal digest as `checksumSHA256`.
 
-```text
-sha256:83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2
-```
+## Archive layout
 
-| Algorithm | Meaning |
+The downloaded ZIP file determines the SD card layout.
+
+| ZIP content | Behavior |
 |---|---|
-| `sha256` | SHA-256 checksum. Preferred for recipe downloads. |
-
-Public recipes should use SHA-256 checksums for remote downloads whenever possible.
-
-## `extract` entries
-
-Each item in the `extract` array describes how to extract a downloaded archive.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `downloadID` | String | Yes | Refers to the `id` of a download entry. |
-| `destination` | String | Yes | Internal staging destination where the archive should be extracted. |
-
-Example:
-
-```xml
-<key>downloadID</key>
-<string>main</string>
-
-<key>destination</key>
-<string>staging/usbloadergx</string>
-```
-
-`destination` should point to a staging path, not directly to the SD card.
-
-## `allowedRoots`
-
-`allowedRoots` is an array of SD card root-relative paths the recipe is permitted to write into.
-
-Example:
-
-```xml
-<key>allowedRoots</key>
-<array>
-    <string>apps/</string>
-</array>
-```
-
-| Value | Meaning |
-|---|---|
-| `apps/` | The recipe may install files under the Homebrew Channel apps directory. |
-
-The exact allowed values should stay intentionally narrow. Recipes should not be allowed to write arbitrary root-level paths unless the app explicitly supports and validates them.
-
-## `copy` entries
-
-Each item in the `copy` array describes one filesystem copy operation from staging to the SD card.
-
-| Key | Type | Required | Description |
-|---|---:|---:|---|
-| `from` | String | Yes | Source path, usually inside `staging/`. |
-| `to` | String | Yes | Destination path relative to the SD card root. Must be under one of the paths listed in `allowedRoots`. |
-| `kind` | String | Yes | Type of item being copied. See `copy.kind` values below. |
-| `overwrite` | String | Yes | Defines behavior when the destination already exists. See `copy.overwrite` values below. |
-
-### `copy.kind`
-
-| Value | Meaning |
-|---|---|
-| `directory` | Copy a directory and its contents. |
-| `file` | Copy a single file. |
-
-### `copy.overwrite`
-
-| Value | Meaning |
-|---|---|
-| `confirm` | Ask the user before replacing an existing destination. |
-| `never` | Do not overwrite an existing file or directory. Treat the existing destination as a conflict. |
-| `always` | Replace the existing destination without asking. Should be used sparingly. |
-| `merge` | Merge directory contents without deleting unrelated existing files. |
-| `backup` | Preserve the existing destination by renaming or copying it before installing the new content. |
-
-For safety, `confirm` is a good default for third-party homebrew apps.
-
-## `postInstallInstructionKeys`
-
-An array of localization keys for follow-up instructions shown after the recipe is installed.
-
-Example:
-
-```xml
-<key>postInstallInstructionKeys</key>
-<array>
-    <string>recipe.usbloadergx.postinstall.1</string>
-</array>
-```
-
-Each string should correspond to a localized user-facing instruction.
-
-Example meaning:
-
-| Key | Meaning |
-|---|---|
-| `recipe.usbloadergx.postinstall.1` | First post-install instruction for USB Loader GX. |
-
-## Path rules
-
-Recipe paths should be predictable, root-relative, and constrained.
-
-- `extract.destination` should point into a staging directory, such as `staging/exampleapp`.
-- `copy.from` should usually point somewhere inside staging.
-- `copy.to` should be relative to the SD card root.
-- `copy.to` must be under one of the directories listed in `allowedRoots`.
-- Public recipes should not use absolute paths.
-- Public recipes should not use parent-directory traversal such as `../`.
+| `apps/<homebrew-app-folder>/...` | Copied to the same relative path on the SD card. |
+| `wads/<file>.wad` | Copied to the same relative path on the SD card. |
+| Anything outside `apps/` or `wads/` | Not treated as installable recipe content. |
+| Absolute paths or paths containing `../` | Invalid. |
 
 ## Versioning rules
 
-Use `recipeVersion` and `contentVersion` for different purposes.
+`schemaVersion` is the only version key in the recipe format.
 
-| Key | Meaning | When to change it |
-|---|---|---|
-| `recipeVersion` | Version of the recipe metadata. | Change this when the recipe changes, such as a new download URL, checksum, copy path, or post-install instruction. |
-| `contentVersion` | Version of the upstream homebrew content. | Change this when the homebrew app version changes. |
+A new homebrew release should be represented by an updated recipe with a current `download` dictionary and checksum.
 
-For example, if the USB Loader GX download URL changes but still points to the same USB Loader GX release, increment `recipeVersion` but keep `contentVersion` the same.
+## Recipe requirements
 
-## Validation checklist
-
-A recipe should be rejected or marked invalid if:
+A recipe must satisfy these requirements:
 
 | Rule | Reason |
 |---|---|
-| `schemaVersion` is missing or unsupported | Prevents parsing incompatible recipe formats. |
-| `id` is missing or not unique | Recipes need stable identifiers. |
-| `recipeSource` is not `public` | Homebrew Assistant only accepts recipes from the public recipe repository. |
-| `downloads[].checksum` is missing for remote downloads | Prevents silent tampering or corrupted downloads. |
-| `extract[].downloadID` does not match a download `id` | Extraction would reference a nonexistent file. |
-| `copy[].to` is outside `allowedRoots` | Prevents recipes from writing unexpected SD card paths. |
-| `copy[].from` does not point inside staging | Prevents recipes from copying arbitrary local files. |
-| `overwrite` uses an unknown value | Prevents unsafe default behavior. |
-| `archiveFormat` uses an unsupported value | Prevents failed or unsafe extraction. |
-| A path is absolute or contains `../` | Prevents recipes from escaping the intended staging or SD card directories. |
+| `schemaVersion` is missing, is not an integer, or is unsupported | Prevents parsing incompatible recipe formats. |
+| `id` is missing, is not unique, or uses unsupported characters | Recipes need stable identifiers. |
+| `name` is missing or empty | Recipes need a stable literal display name. |
+| `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
+| `requiredRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
+| `recommendedRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
+| A related recipe ID is unknown | Prevents prompts or suggestions from pointing to nonexistent recipes. |
+| A related recipe ID references the recipe's own `id` | Prevents self-referential prompts or suggestions. |
+| A related recipe array contains duplicate IDs | Prevents duplicate prompts or suggestions. |
+| The same ID appears in both `requiredRecipeIDs` and `recommendedRecipeIDs` | A related recipe should not be both required and recommended by the same recipe. |
+| `download` is missing or is not a dictionary | Every recipe must reference exactly one ZIP download. |
+| `download.baseURL` is missing, is not HTTPS, does not end with `/`, or contains a query string | Keeps download URL construction simple and safe. |
+| `download.filename` is missing, contains `/` or `\\`, begins with `/`, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
+| `download.checksumSHA256` is missing, is not lowercase hexadecimal, or is not exactly 64 characters | Prevents silent tampering or corrupted downloads. |
 
-## Example: USB Loader GX
+## Example: Priiloader Launcher requires Priiloader Installer
+
+Priiloader Launcher will not be useful unless Priiloader is installed on the Wii. Priiloader Installer can help the user satisfy that requirement.
 
 ```xml
 <key>id</key>
-<string>usbloadergx</string>
+<string>priiloader-launcher</string>
 
-<key>type</key>
-<string>app</string>
+<key>name</key>
+<string>Priiloader Launcher</string>
 
-<key>contentVersion</key>
-<string>4.0-r1283</string>
+<key>requiredRecipeIDs</key>
+<array>
+    <string>priiloader-installer</string>
+</array>
 
-<key>recipeSource</key>
-<string>public</string>
+<key>recommendedRecipeIDs</key>
+<array/>
 ```
 
-This describes an optional Homebrew Channel app recipe for USB Loader GX. It downloads a ZIP archive, verifies it with SHA-256, extracts it into staging, and copies the app directory to:
+## Example: Priiloader Installer recommends Priiloader Launcher
 
-```text
-apps/usbloader_gx
+Priiloader Installer does not require Priiloader Launcher, but Priiloader Launcher is useful after Priiloader is installed.
+
+```xml
+<key>id</key>
+<string>priiloader-installer</string>
+
+<key>name</key>
+<string>Priiloader Installer</string>
+
+<key>requiredRecipeIDs</key>
+<array/>
+
+<key>recommendedRecipeIDs</key>
+<array>
+    <string>priiloader-launcher</string>
+</array>
 ```
-
-on the selected SD card.

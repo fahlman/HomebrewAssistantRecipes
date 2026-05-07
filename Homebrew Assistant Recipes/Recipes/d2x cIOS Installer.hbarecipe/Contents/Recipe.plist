@@ -6,13 +6,13 @@
     <integer>1</integer>
 
     <key>id</key>
-    <string>d2x-cios</string>
+    <string>d2x-cios-installer</string>
 
     <key>name</key>
     <string>d2x cIOS Installer</string>
 
     <key>summaryKey</key>
-    <string>recipe.d2x-cios.summary</string>
+    <string>recipe.d2x-cios-installer.summary</string>
 
     <key>requiredRecipeIDs</key>
     <array/>

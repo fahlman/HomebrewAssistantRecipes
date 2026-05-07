@@ -6,90 +6,32 @@
     <integer>1</integer>
 
     <key>id</key>
-    <string>priiloaderinstaller</string>
+    <string>priiloader-launcher</string>
 
-    <key>nameKey</key>
-    <string>recipe.priiloaderinstaller.name</string>
+    <key>name</key>
+    <string>Priiloader Launcher</string>
 
     <key>summaryKey</key>
-    <string>recipe.priiloaderinstaller.summary</string>
+    <string>recipe.priiloader-launcher.summary</string>
 
-    <key>type</key>
-    <string>app</string>
-
-    <key>required</key>
-    <false/>
-
-    <key>enabledByDefault</key>
-    <false/>
-
-    <key>recipeVersion</key>
-    <string>1.0.0</string>
-
-    <key>contentVersion</key>
-    <string>0.10.0</string>
-
-    <key>recipeSource</key>
-    <string>public</string>
-
-    <key>downloads</key>
+    <key>requiredRecipeIDs</key>
     <array>
-        <dict>
-            <key>id</key>
-            <string>main</string>
-
-            <key>url</key>
-            <string>https://github.com/DacoTaco/priiloader/releases/download/0.10.0/Priiloader_v0_10.zip</string>
-
-            <key>filename</key>
-            <string>Priiloader_v0_10.zip</string>
-
-            <key>kind</key>
-            <string>archive</string>
-
-            <key>archiveFormat</key>
-            <string>zip</string>
-
-            <key>checksum</key>
-            <string>sha256:312881836bc62ae55d496a9caef987d19493f635e26079bc60ecde08a2a31c1d</string>
-
-            <key>required</key>
-            <true/>
-        </dict>
+        <string>priiloader-installer</string>
     </array>
 
-    <key>extract</key>
-    <array>
-        <dict>
-            <key>downloadID</key>
-            <string>main</string>
+    <key>recommendedRecipeIDs</key>
+    <array/>
 
-            <key>destination</key>
-            <string>staging/priiloader</string>
-        </dict>
-    </array>
+    <key>download</key>
+    <dict>
+        <key>baseURL</key>
+        <string>https://github.com/DacoTaco/priiloader/releases/download/0.10.0/</string>
 
-    <key>allowedRoots</key>
-    <array>
-        <string>apps/</string>
-    </array>
+        <key>filename</key>
+        <string>LoadPriiloader.zip</string>
 
-    <key>copy</key>
-    <array>
-        <dict>
-            <key>from</key>
-            <string>staging/priiloaderinstaller/apps/priiloaderinstaller</string>
-
-            <key>to</key>
-            <string>apps/priiloaderinstaller</string>
-
-            <key>kind</key>
-            <string>directory</string>
-
-            <key>overwrite</key>
-            <string>confirm</string>
-        </dict>
-    </array>
-
+        <key>checksumSHA256</key>
+        <string>a2fc6f7cd895dbcc48ec10d0759f82d430bc30beb26cabca00b4036245e5e930</string>
+    </dict>
 </dict>
 </plist>

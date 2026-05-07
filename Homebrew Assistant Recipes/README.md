@@ -1,6 +1,3 @@
-#  <#Title#>
-
-
 # Homebrew Assistant Recipes
 
 This repository contains public recipe packages used by Homebrew Assistant.
