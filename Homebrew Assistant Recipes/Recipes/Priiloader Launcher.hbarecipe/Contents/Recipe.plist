@@ -6,13 +6,13 @@
     <integer>1</integer>
 
     <key>id</key>
-    <string>priiloader</string>
+    <string>priiloaderinstaller</string>
 
     <key>nameKey</key>
-    <string>recipe.priiloader.name</string>
+    <string>recipe.priiloaderinstaller.name</string>
 
     <key>summaryKey</key>
-    <string>recipe.priiloader.summary</string>
+    <string>recipe.priiloaderinstaller.summary</string>
 
     <key>type</key>
     <string>app</string>
@@ -78,10 +78,10 @@
     <array>
         <dict>
             <key>from</key>
-            <string>staging/priiloader/apps/priiloader</string>
+            <string>staging/priiloaderinstaller/apps/priiloaderinstaller</string>
 
             <key>to</key>
-            <string>apps/priiloader</string>
+            <string>apps/priiloaderinstaller</string>
 
             <key>kind</key>
             <string>directory</string>
@@ -91,11 +91,5 @@
         </dict>
     </array>
 
-    <key>postInstallInstructionKeys</key>
-    <array>
-        <string>recipe.priiloader.postinstall.1</string>
-        <string>recipe.priiloader.postinstall.2</string>
-        <string>recipe.priiloader.postinstall.3</string>
-    </array>
 </dict>
 </plist>

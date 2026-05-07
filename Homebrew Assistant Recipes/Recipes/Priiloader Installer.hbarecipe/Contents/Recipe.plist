@@ -6,13 +6,13 @@
     <integer>1</integer>
 
     <key>id</key>
-    <string>d2x-cios</string>
+    <string>priiloaderinstaller</string>
 
     <key>nameKey</key>
-    <string>recipe.d2x-cios.name</string>
+    <string>recipe.priiloaderinstaller.name</string>
 
     <key>summaryKey</key>
-    <string>recipe.d2x-cios.summary</string>
+    <string>recipe.priiloaderinstaller.summary</string>
 
     <key>type</key>
     <string>app</string>
@@ -27,7 +27,7 @@
     <string>1.0.0</string>
 
     <key>contentVersion</key>
-    <string>d2x-v11-beta3</string>
+    <string>0.10.0</string>
 
     <key>recipeSource</key>
     <string>public</string>
@@ -39,10 +39,10 @@
             <string>main</string>
 
             <key>url</key>
-            <string>https://github.com/wiidev/d2x-cios/releases/download/d2x-v11-beta3/d2x-v11-beta3.zip</string>
+            <string>https://github.com/DacoTaco/priiloader/releases/download/0.10.0/Priiloader_v0_10.zip</string>
 
             <key>filename</key>
-            <string>d2x-v11-beta3.zip</string>
+            <string>Priiloader_v0_10.zip</string>
 
             <key>kind</key>
             <string>archive</string>
@@ -51,7 +51,7 @@
             <string>zip</string>
 
             <key>checksum</key>
-            <string>sha256:c2c7c9c5dad247c48f561a2b08f74359227e09271104dec814dbab4ad97e68d3</string>
+            <string>sha256:312881836bc62ae55d496a9caef987d19493f635e26079bc60ecde08a2a31c1d</string>
 
             <key>required</key>
             <true/>
@@ -65,7 +65,7 @@
             <string>main</string>
 
             <key>destination</key>
-            <string>staging/d2x-cios</string>
+            <string>staging/priiloader</string>
         </dict>
     </array>
 
@@ -78,10 +78,10 @@
     <array>
         <dict>
             <key>from</key>
-            <string>staging/d2x-cios/apps/d2x-cios-installer</string>
+            <string>staging/priiloaderinstaller/apps/priiloaderinstaller</string>
 
             <key>to</key>
-            <string>apps/d2x-cios-installer</string>
+            <string>apps/priiloaderinstaller</string>
 
             <key>kind</key>
             <string>directory</string>
@@ -93,9 +93,9 @@
 
     <key>postInstallInstructionKeys</key>
     <array>
-        <string>recipe.d2x-cios.postinstall.1</string>
-        <string>recipe.d2x-cios.postinstall.2</string>
-        <string>recipe.d2x-cios.postinstall.3</string>
+        <string>recipe.priiloaderinstaller.postinstall.1</string>
+        <string>recipe.priiloaderinstaller.postinstall.2</string>
+        <string>recipe.priiloaderinstaller.postinstall.3</string>
     </array>
 </dict>
 </plist>

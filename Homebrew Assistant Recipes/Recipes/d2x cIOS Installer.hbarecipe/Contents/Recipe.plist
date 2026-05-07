@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>schemaVersion</key>
+    <integer>1</integer>
+
+    <key>id</key>
+    <string>d2x-cios</string>
+
+    <key>name</key>
+    <string>d2x cIOS Installer</string>
+
+    <key>summaryKey</key>
+    <string>recipe.d2x-cios.summary</string>
+
+    <key>requiredRecipeIDs</key>
+    <array/>
+
+    <key>recommendedRecipeIDs</key>
+    <array/>
+
+    <key>download</key>
+    <dict>
+        <key>baseURL</key>
+        <string>https://github.com/wiidev/d2x-cios/releases/download/d2x-v11-beta3/</string>
+
+        <key>filename</key>
+        <string>d2x-v11-beta3.zip</string>
+
+        <key>checksumSHA256</key>
+        <string>c2c7c9c5dad247c48f561a2b08f74359227e09271104dec814dbab4ad97e68d3</string>
+    </dict>
+</dict>
+</plist>
