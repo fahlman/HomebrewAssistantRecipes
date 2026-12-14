@@ -32,6 +32,7 @@ Recipes let Homebrew Assistant support homebrew apps without hard-coding every a
 A recipe can describe:
 
 - the user-facing app name and summary
+- the homebrew category
 - where Homebrew Assistant can fetch the app or component
 - how the download should be verified
 - required or recommended related recipes
@@ -56,6 +57,9 @@ This example shows the basic shape of a recipe. Public recipes must include a SH
 
     <key>summaryKey</key>
     <string>recipe.example-app.summary</string>
+
+    <key>category</key>
+    <string>app</string>
 
     <key>requiredRecipeIDs</key>
     <array/>
@@ -86,9 +90,24 @@ This example shows the basic shape of a recipe. Public recipes must include a SH
 | `id` | String | Yes | Stable machine-readable identifier for the recipe. Use lowercase ASCII letters, numbers, and hyphens only. |
 | `name` | String | Yes | Literal display name of the homebrew app or project, such as `USB Loader GX` or `Priiloader`. Homebrew app names are treated as proper names and should not usually be localized. |
 | `summaryKey` | String | Yes | Localization key for the short user-facing recipe summary. Match the recipe `id` in localization keys where practical. |
+| `category` | String | Yes | Category of homebrew represented by the recipe, such as `app`, `wad`, or `exploit`. This is used for organization and display; the ZIP layout still determines SD card layout. |
 | `requiredRecipeIDs` | Array of strings | Yes | Recipe IDs that this recipe depends on. Use an empty array when there are none. |
 | `recommendedRecipeIDs` | Array of strings | Yes | Optional related recipe IDs Homebrew Assistant should suggest. Use an empty array when there are none. |
 | `download` | Dictionary | Yes | The ZIP file Homebrew Assistant should download and verify. |
+
+## Categories
+
+The `category` key describes the kind of homebrew represented by the recipe.
+
+Common values include:
+
+| Value | Meaning |
+|---|---|
+| `app` | Homebrew Channel app content. |
+| `wad` | WAD file content. |
+| `exploit` | Exploit or entry-point files. |
+
+`category` is used for organization and display. It does not declare install paths or copy behavior. The downloaded ZIP file's folder hierarchy still determines the SD card layout.
 
 ## Localized strings
 
@@ -200,6 +219,7 @@ A recipe must satisfy these requirements:
 | `id` is missing, is not unique, or uses unsupported characters | Recipes need stable identifiers. |
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
+| `category` is missing, empty, or unsupported | Recipes need a valid category for organization and display. |
 | `requiredRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
 | `recommendedRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
 | A related recipe ID is unknown | Prevents prompts or suggestions from pointing to nonexistent recipes. |
