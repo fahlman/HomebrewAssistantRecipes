@@ -66,4 +66,4 @@ At minimum, public recipes should:
 
 ## License
 
-This repository is licensed under the MIT License. See `LICENSE` for details.
+This repository is licensed under the MIT License. See [LICENSE](../LICENSE) for details.

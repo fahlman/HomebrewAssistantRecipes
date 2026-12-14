@@ -191,4 +191,4 @@ See `SECURITY.md` for private reporting guidance.
 
 ## License
 
-By contributing to this repository, you agree that your contributions are licensed under the MIT License. See `LICENSE` for details.
+By contributing to this repository, you agree that your contributions are licensed under the MIT License. See [LICENSE](../LICENSE) for details.
