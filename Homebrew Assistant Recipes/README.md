@@ -37,7 +37,7 @@ The downloaded ZIP file's own folders decide where its files go on the SD card. 
 
 ## Trust and security model
 
-Homebrew Assistant does not trust a recipe simply because it exists in this repository or because a plist says it is public.
+Homebrew Assistant does not trust a recipe simply because it exists in this repository or because its manifest follows the recipe format.
 
 The app is expected to install recipes through its official recipe catalog. Local recipe package import is not supported. Downloading a `.hbarecipe` folder manually is not the supported installation path.
 
