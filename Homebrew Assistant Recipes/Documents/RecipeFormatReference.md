@@ -25,7 +25,7 @@ USB Loader GX.hbarecipe/
 
 A recipe package is a bundle directory with the `.hbarecipe` extension. Its canonical manifest is `Contents/Recipe.plist`.
 
-Recipes are declarative metadata and workflow instructions. They are not the homebrew app itself, and they should not contain bundled homebrew binaries or files. Third-party homebrew files should come from their original source.
+Recipes are declarative metadata. They are not the homebrew app itself, and they should not contain bundled homebrew binaries or files. Third-party homebrew files should come from their original source.
 
 Recipes let Homebrew Assistant support homebrew apps without hard-coding every app-specific workflow into the app binary.
 
@@ -192,14 +192,15 @@ A new homebrew release should be represented by an updated recipe with a current
 
 ## Recipe requirements
 
-A recipe must satisfy these requirements:
+A recipe is invalid if any of these is true:
 
-| Rule | Reason |
+| Problem | Why it matters |
 |---|---|
 | `schemaVersion` is missing, is not an integer, or is unsupported | Prevents parsing incompatible recipe formats. |
 | `id` is missing, is not unique, or uses unsupported characters | Recipes need stable identifiers. |
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
+| `Contents/Resources/en.lproj/Recipe.strings` has no text for `summaryKey` | Every recipe needs at least an English summary. |
 | `requiredRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
 | `recommendedRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
 | A related recipe ID is unknown | Prevents prompts or suggestions from pointing to nonexistent recipes. |
@@ -208,7 +209,7 @@ A recipe must satisfy these requirements:
 | The same ID appears in both `requiredRecipeIDs` and `recommendedRecipeIDs` | A related recipe should not be both required and recommended by the same recipe. |
 | `download` is missing or is not a dictionary | Every recipe must reference exactly one ZIP download. |
 | `download.baseURL` is missing, is not HTTPS, does not end with `/`, or contains a query string | Keeps download URL construction simple and safe. |
-| `download.filename` is missing, contains `/` or `\\`, begins with `/`, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
+| `download.filename` is missing, contains `/` or `\`, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
 | `download.checksumSHA256` is missing, is not lowercase hexadecimal, or is not exactly 64 characters | Prevents silent tampering or corrupted downloads. |
 
 ## Example: Priiloader Launcher requires Priiloader Installer

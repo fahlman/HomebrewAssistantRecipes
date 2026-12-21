@@ -2,7 +2,7 @@
 
 Thank you for helping improve the Homebrew Assistant recipe catalog.
 
-This repository contains public recipe packages used by Homebrew Assistant. Recipes describe how Homebrew Assistant can safely fetch, verify, extract, and install third-party Wii homebrew from its original sources.
+This repository contains public recipe packages used by Homebrew Assistant. Recipes describe how Homebrew Assistant can safely fetch, verify, and install third-party Wii homebrew from its original sources.
 
 Recipes do not contain bundled homebrew binaries.
 
@@ -10,9 +10,9 @@ Recipes do not contain bundled homebrew binaries.
 
 Please read these files before opening a pull request:
 
-- `README.md`
-- `SECURITY.md`
-- `Documentation/RecipeFormatReference.md`
+- [README.md](README.md)
+- [SECURITY.md](SECURITY.md)
+- [Documents/RecipeFormatReference.md](Documents/RecipeFormatReference.md)
 
 Homebrew Assistant installs recipes through its official recipe catalog. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
 
@@ -32,7 +32,7 @@ Recipes/
                 └── Recipe.strings
 ```
 
-`Recipe.plist` contains the install metadata and workflow.
+`Recipe.plist` is the recipe's manifest: its name, its related recipes, and the ZIP file to download.
 
 `Recipe.strings` contains localized user-facing strings for the recipe.
 
@@ -42,44 +42,36 @@ At minimum, every recipe must include English strings:
 Contents/Resources/en.lproj/Recipe.strings
 ```
 
+[RecipeFormatReference.md](Documents/RecipeFormatReference.md) defines every key and rule. If anything here disagrees with it, follow the reference and please report the difference.
+
 ## Adding a recipe
 
 To add a recipe:
 
 1. Create a new `.hbarecipe` directory under `Recipes/`.
-2. Add `Contents/Recipe.plist`.
+2. Add `Contents/Recipe.plist`, starting from the reference's [minimal example](Documents/RecipeFormatReference.md#minimal-recipe-example).
 3. Add `Contents/Resources/en.lproj/Recipe.strings`.
-4. Use stable upstream download URLs.
-5. Add SHA-256 checksums for every remote download.
-6. Make sure copy destinations stay within documented allowed roots.
+4. Use a stable upstream download URL.
+5. Add the ZIP file's SHA-256 checksum.
+6. Make sure the ZIP file has the [archive layout](Documents/RecipeFormatReference.md#archive-layout) the reference allows.
 7. Open a pull request with a clear description of the recipe and upstream source.
 
 ## Updating a recipe
 
-When updating an existing recipe:
+When the upstream homebrew app has a new version:
 
-- update `contentVersion` if the upstream homebrew app version changed
-- update `recipeVersion` if the recipe metadata changed
-- update checksums when download contents change
+- update `baseURL`, `filename`, and `checksumSHA256` in the `download` dictionary together
+- check the new ZIP file's archive layout again
 - update localized strings if the user-facing text changes
 - explain the reason for the update in the pull request
 
-If only the recipe metadata changed and the upstream app version did not change, increment `recipeVersion` but leave `contentVersion` unchanged.
+Keep the recipe's `id` the same, because other recipes can refer to it. Recipes have no version number of their own: `schemaVersion` is the version of the recipe format, not of the recipe or the app.
 
 ## Recipe requirements
 
-Public recipes should:
+Public recipes must follow the reference's [recipe requirements](Documents/RecipeFormatReference.md#recipe-requirements). They must also:
 
-- use `recipeSource = public`
-- use documented string values only
-- use stable upstream download URLs
-- include SHA-256 checksums for remote downloads
-- install only to documented SD card paths
-- avoid absolute paths
-- avoid parent-directory traversal such as `../`
-- keep extraction destinations inside staging
-- keep copy sources inside staging whenever possible
-- include English localization strings
+- download from a source the upstream project controls
 - avoid bundling third-party homebrew binaries
 
 ## Download URLs
@@ -102,18 +94,18 @@ Avoid:
 
 ## Checksums
 
-Every remote download should include a SHA-256 checksum.
+Every recipe must include the SHA-256 checksum of its ZIP file as `checksumSHA256`: exactly 64 lowercase hexadecimal characters, with nothing before or after them.
 
-Use this format:
+To calculate it on macOS:
 
-```text
-sha256:hexDigest
+```zsh
+shasum -a 256 usbloadergx_r1283.zip
 ```
 
 Example:
 
 ```text
-sha256:83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2
+83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2
 ```
 
 Checksums protect users from corrupted downloads, changed upstream files, and some supply-chain risks.
@@ -128,13 +120,13 @@ Example:
 Contents/Resources/en.lproj/Recipe.strings
 ```
 
-Example strings:
+Example string:
 
 ```text
-"recipe.usbloadergx.name" = "USB Loader GX";
-"recipe.usbloadergx.summary" = "Install USB Loader GX on your SD card.";
-"recipe.usbloadergx.postinstall.1" = "Launch USB Loader GX from the Homebrew Channel.";
+"recipe.usb-loader-gx.summary" = "Install USB Loader GX on your SD card.";
 ```
+
+The key must match the manifest's `summaryKey`. The app's name isn't localized; it goes in the manifest's `name`.
 
 Every recipe must include English strings. Additional localizations are welcome.
 
@@ -142,16 +134,13 @@ Do not put install behavior in localization files. Localization files are only f
 
 ## Path safety
 
-Recipe paths must be predictable, root-relative, and constrained.
+A recipe doesn't choose where files go. The ZIP file's own folders do: only what is under `apps/` or `wads/` is installed, at the same place on the SD card.
 
-Rules:
+Before adding or updating a recipe, look inside the ZIP file and check that:
 
-- `extract.destination` should point into a staging directory.
-- `copy.from` should usually point somewhere inside staging.
-- `copy.to` must be relative to the SD card root.
-- `copy.to` must be under one of the directories listed in `allowedRoots`.
-- paths must not be absolute.
-- paths must not contain `../`.
+- the files to install are under `apps/` or `wads/`
+- no path is absolute
+- no path contains `../`
 
 ## Pull request checklist
 
@@ -159,14 +148,11 @@ Before opening a pull request, check that:
 
 - the recipe package uses the documented `.hbarecipe/Contents` layout
 - `Recipe.plist` is valid plist
-- required keys are present
-- string values are documented values
-- download URLs point to intended upstream sources
-- SHA-256 checksums are present for remote downloads
-- checksums match the intended upstream release
-- paths are relative and do not contain `../`
-- copy destinations stay inside `allowedRoots`
-- English strings are present
+- required keys are present and follow the reference
+- the download URL points to the intended upstream source
+- `checksumSHA256` matches the intended upstream release
+- the ZIP file's archive layout is allowed
+- English strings are present for the manifest's `summaryKey`
 - no third-party homebrew binaries are included
 - the pull request explains what changed and why
 
@@ -174,12 +160,10 @@ Before opening a pull request, check that:
 
 Some recipe changes require extra review, especially:
 
-- changing a download URL
+- changing a download's `baseURL` or `filename`
 - changing a checksum
-- changing extraction paths
-- changing copy destinations
-- changing overwrite behavior
-- adding a new allowed root
+- changing which recipes a recipe requires
+- adding or updating a ZIP file whose layout changed
 
 If you are unsure whether a change is security-sensitive, mention that in the pull request.
 
