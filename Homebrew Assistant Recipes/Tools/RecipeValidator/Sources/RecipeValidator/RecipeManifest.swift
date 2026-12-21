@@ -132,7 +132,7 @@ private struct ManifestValues {
     mutating func integer(_ key: String) -> Int? {
         // Foundation would also turn <true/> and <real>1.0</real> into an Int.
         guard let number = value(key, as: NSNumber.self, expected: "a whole number") else { return nil }
-        guard CFGetTypeID(number) == CFNumberGetTypeID(), !CFNumberIsFloatType(number) else {
+        guard CFGetTypeID(number) == CFNumberGetTypeID(), !CFNumberIsFloatType(number as CFNumber) else {
             faults.append(.missingOrWrongType(key: path + key, expected: "a whole number"))
             return nil
         }

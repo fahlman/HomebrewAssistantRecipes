@@ -14,8 +14,8 @@ struct RecipePackage {
 
         let isFolder = try url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
         guard isFolder, url.pathExtension == "hbarecipe" else {
-            manifest = nil
-            faults = [.notARecipePackage]
+            self.manifest = nil
+            self.faults = [.notARecipePackage]
             return
         }
 
@@ -71,7 +71,7 @@ struct RecipePackage {
             guard (path as NSString).lastPathComponent != ".DS_Store" else { return nil }
             let item = package.appending(path: path).path(percentEncoded: false)
             let type = try files.attributesOfItem(atPath: item)[.type] as? FileAttributeType
-            return type == .typeDirectory ? nil : (path, type == .typeRegular)
+            return type == .typeDirectory ? nil : (path: path, isRegularFile: type == .typeRegular)
         }
     }
 

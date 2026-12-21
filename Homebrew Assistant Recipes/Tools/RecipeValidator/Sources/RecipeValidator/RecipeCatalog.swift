@@ -51,7 +51,7 @@ public struct RecipeCatalog {
         ] {
             var distinct: Set<String> = []
             let repeated = Set(related.filter { !distinct.insert($0).inserted })
-            faults += repeated.sorted().map { .relatedTwice(key: key, id: $0) }
+            faults += repeated.sorted().map { RecipeFault.relatedTwice(key: key, id: $0) }
 
             for id in distinct.sorted() {
                 if id == manifest.id {

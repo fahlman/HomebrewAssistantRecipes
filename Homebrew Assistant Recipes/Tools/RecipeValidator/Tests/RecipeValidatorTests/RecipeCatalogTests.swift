@@ -109,9 +109,9 @@ struct RecipeCatalogTests {
 
     @Test func reportsAFileNameInTheWrongCase() throws {
         try catalog.add(TemporaryCatalog.manifest())
-        let contents = catalog.directory.appending(path: "Example App.hbarecipe/Contents")
-        try FileManager.default.moveItem(
-            at: contents.appending(path: "Recipe.plist"), to: contents.appending(path: "recipe.plist"))
+        // Rewritten instead of renamed, since only the case of the name changes.
+        try catalog.remove("Example App.hbarecipe/Contents/Recipe.plist")
+        try catalog.write("", to: "Example App.hbarecipe/Contents/recipe.plist")
         #expect(try faults() == [
             .unexpectedFile("Contents/recipe.plist"),
             .missingFile("Contents/Recipe.plist"),
