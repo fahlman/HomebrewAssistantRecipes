@@ -31,15 +31,13 @@ A recipe can describe:
 - the user-facing name and summary for a homebrew app
 - where the app should be downloaded from
 - how the download should be verified
-- how an archive should be extracted
-- which files should be copied to the selected SD card
-- what instructions should be shown after installation
+- which other recipes it needs or recommends
 
-Recipes are metadata and workflow instructions. They are not the homebrew app itself.
+The downloaded ZIP file's own folders decide where its files go on the SD card. Recipes are metadata. They are not the homebrew app itself.
 
 ## Trust and security model
 
-Homebrew Assistant does not trust a recipe simply because it exists in this repository or because a plist says it is public.
+Homebrew Assistant does not trust a recipe simply because it exists in this repository or because its manifest follows the recipe format.
 
 The app is expected to install recipes through its official recipe catalog. Local recipe package import is not supported. Downloading a `.hbarecipe` folder manually is not the supported installation path.
 
@@ -51,16 +49,16 @@ Recipe contributions are welcome.
 
 Before opening a pull request, read:
 
-- `CONTRIBUTING.md`
-- `SECURITY.md`
-- `Documentation/RecipeFormatReference.md`
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [SECURITY.md](SECURITY.md)
+- [Documents/RecipeFormatReference.md](Documents/RecipeFormatReference.md)
 
 At minimum, public recipes should:
 
 - use stable upstream download URLs
 - include SHA-256 checksums for remote downloads
-- install only to documented SD card paths
-- avoid absolute paths and parent-directory traversal
+- use a ZIP file whose files to install are under `apps/` or `wads/`
+- avoid ZIP files with absolute paths or parent-directory traversal
 - include English recipe strings
 - avoid bundling third-party homebrew binaries
 

@@ -2,7 +2,7 @@
 
 This repository contains public recipe packages used by Homebrew Assistant.
 
-Recipes are metadata and workflow instructions. They describe how Homebrew Assistant can fetch, verify, extract, and install third-party Wii homebrew from its original sources. Recipes do not contain bundled homebrew binaries.
+Recipes are metadata. They describe how Homebrew Assistant can fetch, verify, and install third-party Wii homebrew from its original sources. Recipes do not contain bundled homebrew binaries.
 
 ## Supported security model
 
@@ -14,7 +14,7 @@ A recipe is not trusted simply because:
 
 - it exists in this repository
 - it has a `.hbarecipe` extension
-- its plist contains `recipeSource = public`
+- its manifest follows the recipe format
 - it was downloaded from GitHub
 
 Recipe packages must be reviewed, validated, and distributed through the official catalog process before Homebrew Assistant presents them to users.
@@ -43,9 +43,9 @@ Security issues may include:
 
 - a recipe that downloads from an unofficial or compromised source
 - a recipe checksum that does not match the intended upstream release
-- a recipe that writes outside documented SD card paths
-- path traversal such as `../` in recipe paths
-- absolute paths in recipe copy or extraction rules
+- a download that would write outside `apps/` or `wads/` on the SD card
+- path traversal such as `../` in a ZIP file's paths
+- absolute paths in a ZIP file
 - unexpected archive contents that could affect installation safety
 - malicious or misleading recipe metadata
 - a supply-chain concern involving an upstream homebrew project
@@ -84,13 +84,11 @@ Before accepting a recipe, maintainers should check that:
 - the download URL points to the intended upstream source
 - every remote download has a SHA-256 checksum
 - checksums match the intended upstream release
-- extraction rules reference valid download IDs
-- copy destinations are relative to the SD card root
-- copy destinations stay within documented allowed roots
-- paths are not absolute
-- paths do not contain `../`
-- archive formats are supported
-- overwrite behavior is explicit and safe
+- the download is a ZIP file
+- the files to install are under `apps/` or `wads/` in the ZIP file
+- paths in the ZIP file are not absolute
+- paths in the ZIP file do not contain `../`
+- the recipe follows the rest of the [format reference](Documents/RecipeFormatReference.md#recipe-requirements)
 - English localization strings are present
 - the recipe does not bundle third-party homebrew binaries
 
