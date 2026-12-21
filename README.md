@@ -13,7 +13,7 @@ To install homebrew, open Homebrew Assistant and select the app you want in the 
 ## Repository layout
 
 ```text
-Recipes/
+Homebrew Assistant Recipes/Recipes/
 └── USB Loader GX.hbarecipe/
     └── Contents/
         ├── Recipe.plist
@@ -51,7 +51,7 @@ Before opening a pull request, read:
 
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [SECURITY.md](SECURITY.md)
-- [Documents/RecipeFormatReference.md](Documents/RecipeFormatReference.md)
+- [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md)
 
 At minimum, public recipes should:
 
@@ -64,4 +64,4 @@ At minimum, public recipes should:
 
 ## License
 
-This repository is licensed under the MIT License. See [LICENSE](../LICENSE) for details.
+This repository is licensed under the MIT License. See [LICENSE](LICENSE) for details.

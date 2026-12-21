@@ -12,18 +12,18 @@ Please read these files before opening a pull request:
 
 - [README.md](README.md)
 - [SECURITY.md](SECURITY.md)
-- [Documents/RecipeFormatReference.md](Documents/RecipeFormatReference.md)
+- [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md)
 
 Homebrew Assistant installs recipes through its official recipe catalog. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
 
 ## Recipe package layout
 
-Each recipe should live in its own `.hbarecipe` directory under `Recipes/`.
+Each recipe should live in its own `.hbarecipe` directory under `Homebrew Assistant Recipes/Recipes/`.
 
 Use this layout:
 
 ```text
-Recipes/
+Homebrew Assistant Recipes/Recipes/
 └── USB Loader GX.hbarecipe/
     └── Contents/
         ├── Recipe.plist
@@ -42,18 +42,18 @@ At minimum, every recipe must include English strings:
 Contents/Resources/en.lproj/Recipe.strings
 ```
 
-[RecipeFormatReference.md](Documents/RecipeFormatReference.md) defines every key and rule. If anything here disagrees with it, follow the reference and please report the difference.
+[RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md) defines every key and rule. If anything here disagrees with it, follow the reference and please report the difference.
 
 ## Adding a recipe
 
 To add a recipe:
 
-1. Create a new `.hbarecipe` directory under `Recipes/`.
-2. Add `Contents/Recipe.plist`, starting from the reference's [minimal example](Documents/RecipeFormatReference.md#minimal-recipe-example).
+1. Create a new `.hbarecipe` directory under `Homebrew Assistant Recipes/Recipes/`.
+2. Add `Contents/Recipe.plist`, starting from the reference's [minimal example](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#minimal-recipe-example).
 3. Add `Contents/Resources/en.lproj/Recipe.strings`.
 4. Use a stable upstream download URL.
 5. Add the ZIP file's SHA-256 checksum.
-6. Make sure the ZIP file has the [archive layout](Documents/RecipeFormatReference.md#archive-layout) the reference allows.
+6. Make sure the ZIP file has the [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout) the reference allows.
 7. Open a pull request with a clear description of the recipe and upstream source.
 
 ## Updating a recipe
@@ -69,7 +69,7 @@ Keep the recipe's `id` the same, because other recipes can refer to it. Recipes 
 
 ## Recipe requirements
 
-Public recipes must follow the reference's [recipe requirements](Documents/RecipeFormatReference.md#recipe-requirements). They must also:
+Public recipes must follow the reference's [recipe requirements](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements). They must also:
 
 - download from a source the upstream project controls
 - avoid bundling third-party homebrew binaries
@@ -188,4 +188,4 @@ See `SECURITY.md` for private reporting guidance.
 
 ## License
 
-By contributing to this repository, you agree that your contributions are licensed under the MIT License. See [LICENSE](../LICENSE) for details.
+By contributing to this repository, you agree that your contributions are licensed under the MIT License. See [LICENSE](LICENSE) for details.

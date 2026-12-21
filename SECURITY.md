@@ -24,7 +24,7 @@ Recipe packages must be reviewed, validated, and distributed through the officia
 Recipe packages use this layout:
 
 ```text
-Recipes/
+Homebrew Assistant Recipes/Recipes/
 └── USB Loader GX.hbarecipe/
     └── Contents/
         ├── Recipe.plist
@@ -51,7 +51,7 @@ Security issues may include:
 - a supply-chain concern involving an upstream homebrew project
 - a flaw in the recipe validation or catalog process
 
-To report a vulnerability, use GitHub's private vulnerability reporting for this repository if available. If private vulnerability reporting is not available, contact the maintainers using the contact method listed in the repository README or project website.
+To report a vulnerability, use this repository's [private vulnerability report form](https://github.com/fahlman/HomebrewAssistantRecipes/security/advisories/new) on GitHub.
 
 Please include as much detail as possible:
 
@@ -88,7 +88,7 @@ Before accepting a recipe, maintainers should check that:
 - the files to install are under `apps/` or `wads/` in the ZIP file
 - paths in the ZIP file are not absolute
 - paths in the ZIP file do not contain `../`
-- the recipe follows the rest of the [format reference](Documents/RecipeFormatReference.md#recipe-requirements)
+- the recipe follows the rest of the [format reference](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements)
 - English localization strings are present
 - the recipe does not bundle third-party homebrew binaries
 
