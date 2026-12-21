@@ -142,10 +142,21 @@ Before adding or updating a recipe, look inside the ZIP file and check that:
 - no path is absolute
 - no path contains `../`
 
+## Checking your recipe
+
+With Xcode installed, run this from the top folder of your clone:
+
+```zsh
+swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"
+```
+
+It checks every recipe against the format reference without downloading anything, and names each recipe that breaks a rule. It can't check the ZIP file itself, so you still need to confirm its source, checksum, and archive layout.
+
 ## Pull request checklist
 
 Before opening a pull request, check that:
 
+- the recipe check above finds no problems
 - the recipe package uses the documented `.hbarecipe/Contents` layout
 - `Recipe.plist` is valid plist
 - required keys are present and follow the reference
