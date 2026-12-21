@@ -1,26 +1,122 @@
 # Homebrew Assistant Recipes — Repository Instructions
 
-Read the shared `AGENTS.md` first. This is the recipe catalog repository
-`fahlman/HomebrewAssistantRecipes`, not the Homebrew Assistant app.
+Read the shared `AGENTS.md` first.
 
-## Layout and documentation
+## Purpose
 
-- Repository content lives under `Homebrew Assistant Recipes/`. Read its
-  `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, and
-  `Documents/RecipeFormatReference.md`.
-- Recipes live at `Homebrew Assistant Recipes/Recipes/<name>.hbarecipe/`.
-  The canonical manifest is `Contents/Recipe.plist`; localized strings live in
+This is the public recipe catalog for the Homebrew Assistant Mac app,
+`fahlman/HomebrewAssistantRecipes`, not the app itself. A recipe is metadata that
+describes a Wii homebrew download and how to verify it. The one program here is
+the recipe validator, a command-line tool for the Mac.
+
+- **Owner:** Ryan.
+- **Primary checkout:** `/Users/ryan/Developer/Homebrew Assistant Recipes`.
+- **Content:** under `Homebrew Assistant Recipes/`. Read its `README.md`,
+  `CONTRIBUTING.md`, `SECURITY.md`, and `Documents/RecipeFormatReference.md`, which
+  owns the recipe format; the other documents point to it.
+- **Recipes:** at `Homebrew Assistant Recipes/Recipes/<name>.hbarecipe/`. The
+  canonical manifest is `Contents/Recipe.plist`; localized strings live in
   `Contents/Resources/<language>.lproj/Recipe.strings`.
-- `Homebrew Assistant Recipes/Tools/RecipeValidator/` is a Swift package that checks
-  recipes against the format reference. The reference owns the rules; change a rule
-  there and in the validator in the same pull request.
-- The format reference owns the recipe format; the other documents point to it.
-  `Homebrew Assistant Recipes/Schemas/Recipe.schema.json` is an empty file and
-  defines nothing. Preserve this metadata format; the shared SwiftUI defaults do
-  not turn recipe packages into Swift applications.
+- **Empty schema:** `Homebrew Assistant Recipes/Schemas/Recipe.schema.json` is an
+  empty file and defines nothing.
 
-## Recipe rules and verification
+## Toolchain
 
+| Toolchain | Checked 2026-12-21 |
+| --- | --- |
+| Xcode | 27.3 (`27C47`) |
+| Swift | 6.4.4, language mode 6 |
+| SDK | macOS 27.3 |
+| Minimum macOS | 27.3; 27.3.1 is newer, and moving to it is a separate task, [fahlman/HomebrewAssistantRecipes#13](https://github.com/fahlman/HomebrewAssistantRecipes/issues/13) |
+
+The block covers the validator, which no app uses. Recipes are metadata, so no
+compiler or deployment target applies to them, and the root Xcode project only
+organizes files; it has no targets. The release pages are Apple's
+[releases](https://developer.apple.com/news/releases/) and
+[Swift.org](https://www.swift.org/install/macos/).
+
+## Commands
+
+Run from the repository root.
+
+```sh
+# Build and test the validator
+swift test --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator"
+
+# Check every recipe
+swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"
+```
+
+The recipe check works offline. It ends with `No problems found.` and exit code
+0; exit code 1 means a recipe breaks a rule, and 2 that the check couldn't run,
+for example because it couldn't open a file. There is no app to launch and no
+release command.
+
+## Checks
+
+| Change | Check |
+| --- | --- |
+| A recipe | The recipe check |
+| A recipe's download | The recipe check, then by hand: the source is official, the checksum matches the file, and the ZIP layout is allowed |
+| The validator, or the format reference's rules | The validator's tests, then the recipe check |
+| The Xcode project | `xcodebuild -list -project HomebrewAssistantRecipes.xcodeproj` reads it without an error |
+| Other documents only | `git diff --check`, and that changed links resolve |
+
+The recipe check can't tell whether an upstream source is official, whether a
+checksum matches its file, or what a ZIP file contains. Say which of those were
+checked by hand.
+
+GitHub runs no checks: the repository has no workflows. Run the checks above
+before asking for review.
+
+## Modules
+
+The Swift package `Homebrew Assistant Recipes/Tools/RecipeValidator/` has no
+dependencies on other packages. Each part may depend only on what its row names.
+
+| Module | Responsible for | Depends on |
+| --- | --- | --- |
+| `RecipeValidator` | Reading recipe packages and finding every broken format rule | Foundation |
+| `validate-recipes` | The command: its argument, printed results, and exit code | `RecipeValidator` |
+| `RecipeValidatorTests` | Tests on temporary catalogs, through the public interface | `RecipeValidator` |
+
+The validator reads the recipes; the recipes and the format reference don't
+depend on it. The reference owns the rules: change a rule there and in the
+validator in the same pull request.
+
+## Tools
+
+| Tool | Needed for | Where it is |
+| --- | --- | --- |
+| `swift` | Building, testing, and running the validator | `/usr/bin/swift`, which runs the selected Xcode's copy |
+| `git` | Source | `/usr/bin/git`, which runs the selected Xcode's copy |
+| `gh` | GitHub | `/opt/local/bin/gh`, installed with MacPorts |
+
+`xcode-select -p` should print `/Applications/Xcode.app/Contents/Developer`, with
+`TOOLCHAINS` unset. If something is missing or doesn't match:
+
+- **Another Swift version answers:** unset `TOOLCHAINS`, and put
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before the command.
+  To select that Xcode for good, ask Ryan to run
+  `sudo xcode-select --switch /Applications/Xcode.app`.
+- **Xcode is missing:** ask Ryan to install the version above from Apple's
+  [downloads](https://developer.apple.com/download/all/) into `/Applications`.
+- **`gh` is missing or signed out:** ask Ryan to run `sudo port install gh` or
+  `gh auth login`.
+
+The validator's build output stays in its ignored `.build/` folder.
+
+## Releases
+
+None yet: there are no release tags, GitHub releases, or workflows, and no
+release process is approved. No release-tag style is chosen. Merging to `main`
+makes a recipe public on GitHub, but it doesn't put it in the app, which takes
+recipes only from its official verified catalog.
+
+## Project rules
+
+- Preserve the recipe metadata format; the shared SwiftUI defaults do not turn
+  recipe packages into Swift applications.
 - Recipes describe what to download and verify; do not bundle homebrew binaries.
   Distribution goes through the app's official verified catalog, not manual
   opening or import of loose `.hbarecipe` directories.
@@ -36,42 +132,3 @@ Read the shared `AGENTS.md` first. This is the recipe catalog repository
   a download or installation was tested without actually verifying it.
 - Follow `SECURITY.md` for private vulnerability reporting; do not publish
   sensitive vulnerability details in an ordinary public issue.
-
-## Checks
-
-Run from the repository root. Choose by what changed:
-
-| Change | Check |
-| --- | --- |
-| A recipe, or the format reference's rules | `swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"` |
-| The validator, or the format reference's rules | `swift test --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator"`, then the recipe check above |
-| Other documents only | `git diff --check`, and that changed links resolve |
-
-The recipe check works offline. It ends with `No problems found.` and exit code
-0; exit code 1 means a recipe breaks a rule, and 2 that the check couldn't run.
-It can't tell whether an upstream source is official, whether a checksum matches
-its file, or what a ZIP file contains. Say which of those were checked by hand.
-
-## Toolchain
-
-Recipes are metadata, so no compiler or deployment target applies to them, and
-the root Xcode project only organizes files; it has no targets. The settings
-below are for the Swift package `Homebrew Assistant Recipes/Tools/RecipeValidator`,
-which no app uses. Checked 2026-12-21 on Apple's
-[releases](https://developer.apple.com/news/releases/) and
-[Swift.org](https://www.swift.org/install/macos/):
-
-| Setting | Value |
-| --- | --- |
-| Swift compiler | Apple Swift 6.4.4 (`swiftlang-6.4.4.3.6`), from Xcode 27.3 (`27C47`); Swift.org's newest is also 6.4.4 |
-| Swift language mode | 6, tools version 6.4 |
-| macOS SDK | 27.3 |
-| Minimum macOS | 27.3 |
-
-macOS 27.3.1 is newer than this minimum. The development Mac still runs 27.3, so
-the package keeps 27.3 until the next toolchain upgrade.
-
-`swift` is `/usr/bin/swift`, which runs the Xcode chosen with `xcode-select`, with
-`TOOLCHAINS` unset. If it goes missing, install that Xcode from Apple and select it
-with `xcode-select`. The package has no dependencies, and its build output stays in
-its ignored `.build/` folder.

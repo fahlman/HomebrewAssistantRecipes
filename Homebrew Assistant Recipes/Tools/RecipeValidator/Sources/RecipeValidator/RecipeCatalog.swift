@@ -12,6 +12,8 @@ public struct RecipeCatalog {
     public enum ReadError: Error, Equatable {
         /// A wrong folder must not pass as a catalog without problems.
         case noRecipes
+        /// Without the contents of a file, its recipe is neither valid nor invalid.
+        case unreadable(path: String, reason: String)
     }
 
     public let recipeCount: Int

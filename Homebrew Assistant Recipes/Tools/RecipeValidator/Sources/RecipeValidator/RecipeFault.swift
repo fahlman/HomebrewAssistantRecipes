@@ -5,7 +5,7 @@ public enum RecipeFault: Equatable, Sendable {
     case notARecipePackage
     case missingFile(String)
     case unexpectedFile(String)
-    case unreadableFile(String)
+    case malformedFile(String)
 
     // Manifest values
     case missingOrWrongType(key: String, expected: String)
@@ -18,6 +18,7 @@ public enum RecipeFault: Equatable, Sendable {
     case checksumNotSHA256(String)
 
     // Text
+    case valueNotText(path: String, key: String)
     case noEnglishText(key: String)
 
     // Other recipes
@@ -37,8 +38,8 @@ extension RecipeFault: CustomStringConvertible {
             "has no \(path)"
         case .unexpectedFile(let path):
             "contains \(path), which is not part of a recipe package"
-        case .unreadableFile(let path):
-            "\(path) can't be read as a property list"
+        case .malformedFile(let path):
+            "\(path) is not a valid property list"
         case .missingOrWrongType(let key, let expected):
             "\(key) is missing or is not \(expected)"
         case .empty(let key):
@@ -48,13 +49,15 @@ extension RecipeFault: CustomStringConvertible {
         case .unsupportedIDCharacters(let id):
             "id \"\(id)\" may contain only lowercase ASCII letters, numbers, and hyphens"
         case .baseURLNotUsable(let url):
-            "download.baseURL \"\(url)\" must be an HTTPS address that ends with / and has no query string"
+            "download.baseURL \"\(url)\" must be an HTTPS address that ends with / and has no query string or fragment"
         case .filenameNotAZIP(let filename):
-            "download.filename \"\(filename)\" must be the name of a .zip file, not a path"
+            "download.filename \"\(filename)\" must be a valid name for one .zip file, not a path"
         case .downloadURLNotUsable(let url):
             "download.baseURL and download.filename don't form a valid address for the file: \(url)"
         case .checksumNotSHA256(let checksum):
             "download.checksumSHA256 \"\(checksum)\" must be exactly 64 lowercase hexadecimal characters"
+        case .valueNotText(let path, let key):
+            "\(path) has a value for \"\(key)\" that is not text"
         case .noEnglishText(let key):
             "the English Recipe.strings has no text for \"\(key)\""
         case .idAlreadyUsed(let id):

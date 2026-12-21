@@ -16,6 +16,8 @@ struct ValidateRecipes {
             catalog = try RecipeCatalog(directory: URL(filePath: path, directoryHint: .isDirectory))
         } catch RecipeCatalog.ReadError.noRecipes {
             stop("There are no recipes in \(path)")
+        } catch RecipeCatalog.ReadError.unreadable(let item, let reason) {
+            stop("Can't read \(item): \(reason)")
         } catch {
             stop("Can't read \(path): \(error.localizedDescription)")
         }

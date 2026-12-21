@@ -38,8 +38,8 @@ struct RecipeManifest {
         var values = ManifestValues(download, path: "download.")
 
         let baseURL = values.text("baseURL")
-        let baseURLIsUsable = baseURL.map(isUsableBaseURL) ?? false
-        if let baseURL, !baseURLIsUsable {
+        let folder = baseURL.flatMap(folderPath(ofBaseURL:))
+        if let baseURL, folder == nil {
             values.faults.append(.baseURLNotUsable(baseURL))
         }
 
@@ -49,10 +49,13 @@ struct RecipeManifest {
             values.faults.append(.filenameNotAZIP(filename))
         }
 
-        // The app appends one to the other, so each can look right and still not name a file.
-        if let baseURL, let filename, baseURLIsUsable, filenameIsZIP,
-           !isAddress(baseURL + filename, ofFileNamed: filename) {
-            values.faults.append(.downloadURLNotUsable(baseURL + filename))
+        // The app appends one to the other, so each can look right and still not name the file.
+        if let baseURL, let folder, let filename, filenameIsZIP {
+            let address = baseURL + filename
+            let path = URLComponents(string: address, encodingInvalidCharacters: false)?.percentEncodedPath
+            if path != folder + filename {
+                values.faults.append(.downloadURLNotUsable(address))
+            }
         }
 
         if let checksum = values.text("checksumSHA256"), !isSHA256(checksum) {
@@ -70,24 +73,21 @@ struct RecipeManifest {
         }
     }
 
-    private static func isUsableBaseURL(_ text: String) -> Bool {
-        guard let url = URLComponents(string: text, encodingInvalidCharacters: false) else { return false }
-        return url.scheme?.lowercased() == "https"
-            && url.host?.isEmpty == false
-            && url.query == nil
-            && text.hasSuffix("/")
+    /// The path in a `baseURL`, or nil when it isn't the HTTPS address of a folder.
+    private static func folderPath(ofBaseURL text: String) -> String? {
+        guard let url = URLComponents(string: text, encodingInvalidCharacters: false),
+              url.scheme?.lowercased() == "https", url.host?.isEmpty == false,
+              url.query == nil, url.fragment == nil, url.percentEncodedPath.hasSuffix("/")
+        else { return nil }
+        return url.percentEncodedPath
     }
 
+    /// Decoded before the check for a path, because that is the name the file has.
     private static func isZIPFilename(_ text: String) -> Bool {
-        // A percent-encoded separator is still a path once the address is decoded.
-        let decoded = text.removingPercentEncoding ?? text
-        return !decoded.contains { $0 == "/" || $0 == "\\" }
-            && text.lowercased().hasSuffix(".zip")
-    }
-
-    private static func isAddress(_ text: String, ofFileNamed filename: String) -> Bool {
-        guard let url = URLComponents(string: text, encodingInvalidCharacters: false) else { return false }
-        return url.percentEncodedPath.hasSuffix("/" + filename)
+        guard let name = text.removingPercentEncoding else { return false }
+        return text.lowercased().hasSuffix(".zip") && name.unicodeScalars.allSatisfy {
+            $0 != "/" && $0 != "\\" && $0.properties.generalCategory != .control
+        }
     }
 
     private static func isSHA256(_ text: String) -> Bool {

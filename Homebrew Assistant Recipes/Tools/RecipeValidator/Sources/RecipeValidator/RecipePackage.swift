@@ -12,7 +12,9 @@ struct RecipePackage {
     init(at url: URL) throws {
         name = url.lastPathComponent
 
-        let isFolder = try url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
+        let isFolder = try Self.reading(name) {
+            try url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
+        }
         guard isFolder, url.pathExtension == "hbarecipe" else {
             self.manifest = nil
             self.faults = [.notARecipePackage]
@@ -23,7 +25,8 @@ struct RecipePackage {
         // Compared by exact path: this Mac's file system would open "recipe.plist" too,
         // but a case-sensitive one, or GitHub, would not.
         var recipeFiles: Set<String> = []
-        for item in try Self.items(in: url) {
+        let items = try Self.reading(name) { try Self.items(in: url) }
+        for item in items {
             if item.isRegularFile, item.path == Self.manifestPath || Self.isStringsPath(item.path) {
                 recipeFiles.insert(item.path)
             } else {
@@ -34,24 +37,24 @@ struct RecipePackage {
         var manifest: RecipeManifest?
         if !recipeFiles.contains(Self.manifestPath) {
             faults.append(.missingFile(Self.manifestPath))
-        } else if let values = Self.dictionary(at: url.appending(path: Self.manifestPath)) {
+        } else if let values = try Self.dictionary(at: Self.manifestPath, in: url) {
             let readManifest = RecipeManifest(values)
             faults += readManifest.faults
             manifest = readManifest
         } else {
-            faults.append(.unreadableFile(Self.manifestPath))
+            faults.append(.malformedFile(Self.manifestPath))
         }
 
         for path in recipeFiles.filter(Self.isStringsPath).sorted() {
-            guard let strings = Self.dictionary(at: url.appending(path: path)) else {
-                faults.append(.unreadableFile(path))
+            guard let strings = try Self.dictionary(at: path, in: url) else {
+                faults.append(.malformedFile(path))
                 continue
             }
-            if path == Self.englishStringsPath, let key = manifest?.summaryKey {
-                let summary = strings[key] as? String ?? ""
-                if summary.allSatisfy(\.isWhitespace) {
-                    faults.append(.noEnglishText(key: key))
-                }
+            for key in strings.keys.sorted() where !(strings[key] is String) {
+                faults.append(.valueNotText(path: path, key: key))
+            }
+            if path == Self.englishStringsPath, let key = manifest?.summaryKey, Self.isMissingOrBlank(strings[key]) {
+                faults.append(.noEnglishText(key: key))
             }
         }
         if !recipeFiles.contains(Self.englishStringsPath) {
@@ -78,12 +81,30 @@ struct RecipePackage {
     private static func isStringsPath(_ path: String) -> Bool {
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         return parts.count == 4 && parts[0] == "Contents" && parts[1] == "Resources"
-            && parts[2].hasSuffix(".lproj") && parts[3] == "Recipe.strings"
+            && parts[2].hasSuffix(".lproj") && parts[2] != ".lproj" && parts[3] == "Recipe.strings"
     }
 
-    /// Reads `Recipe.plist` or `Recipe.strings`; Foundation parses both as property lists.
-    private static func dictionary(at url: URL) -> [String: Any]? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+    /// A value of another type is a fault of its own, so it isn't reported as missing too.
+    private static func isMissingOrBlank(_ value: Any?) -> Bool {
+        guard let value else { return true }
+        return (value as? String)?.allSatisfy(\.isWhitespace) ?? false
+    }
+
+    /// The contents of `Recipe.plist` or a `Recipe.strings`, or nil when they are malformed.
+    /// Foundation parses both as property lists.
+    private static func dictionary(at path: String, in package: URL) throws -> [String: Any]? {
+        let data = try reading("\(package.lastPathComponent)/\(path)") {
+            try Data(contentsOf: package.appending(path: path))
+        }
         return try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+    }
+
+    /// Says what couldn't be read; Foundation's message names only the last part of a path.
+    private static func reading<Value>(_ path: String, _ read: () throws -> Value) throws -> Value {
+        do {
+            return try read()
+        } catch {
+            throw RecipeCatalog.ReadError.unreadable(path: path, reason: error.localizedDescription)
+        }
     }
 }

@@ -33,8 +33,7 @@ final class TemporaryCatalog {
 
     /// Adds a package with this manifest and an English text for its `summaryKey`.
     func add(_ manifest: [String: Any], as package: String = "Example App.hbarecipe") throws {
-        let plist = try PropertyListSerialization.data(fromPropertyList: manifest, format: .xml, options: 0)
-        try write(plist, to: "\(package)/Contents/Recipe.plist")
+        try write(manifest, to: "\(package)/Contents/Recipe.plist")
         let key = manifest["summaryKey"] as? String ?? "recipe.example-app.summary"
         try write("\"\(key)\" = \"Install Example App.\";\n", to: "\(package)/Contents/Resources/en.lproj/Recipe.strings")
     }
@@ -43,11 +42,20 @@ final class TemporaryCatalog {
         try write(Data(text.utf8), to: path)
     }
 
+    func write(_ propertyList: [String: Any], to path: String) throws {
+        try write(PropertyListSerialization.data(fromPropertyList: propertyList, format: .xml, options: 0), to: path)
+    }
+
     func write(_ data: Data, to path: String) throws {
         let file = directory.appending(path: path)
         try FileManager.default.createDirectory(
             at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: file)
+    }
+
+    func setPermissions(_ permissions: Int, of path: String) throws {
+        let item = directory.appending(path: path).path(percentEncoded: false)
+        try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: item)
     }
 
     func remove(_ path: String) throws {

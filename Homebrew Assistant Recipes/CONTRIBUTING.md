@@ -152,6 +152,8 @@ swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" vali
 
 It checks every recipe against the format reference without downloading anything, and names each recipe that breaks a rule. It can't check the ZIP file itself, so you still need to confirm its source, checksum, and archive layout.
 
+Keys the reference doesn't define are ignored, so check the spelling of any key you add. Files that aren't part of the package layout are reported.
+
 ## Pull request checklist
 
 Before opening a pull request, check that:

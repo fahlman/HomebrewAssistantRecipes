@@ -29,6 +29,16 @@ struct RecipeCatalogTests {
         }
     }
 
+    /// What the check says it couldn't read, or nil when it could read everything.
+    private func unreadablePath() throws -> String? {
+        do {
+            _ = try faults()
+            return nil
+        } catch RecipeCatalog.ReadError.unreadable(let path, _) {
+            return path
+        }
+    }
+
     // MARK: Valid recipes
 
     @Test func acceptsValidRecipesThatReferToEachOther() throws {
@@ -52,6 +62,20 @@ struct RecipeCatalogTests {
         try catalog.write("", to: ".DS_Store")
         try catalog.write("", to: "Example App.hbarecipe/Contents/.DS_Store")
         #expect(try faults() == [])
+    }
+
+    @Test func acceptsAPartialTranslation() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        try catalog.write(
+            "\"recipe.example-app.other\" = \"Autre texte.\";\n",
+            to: "Example App.hbarecipe/Contents/Resources/fr.lproj/Recipe.strings")
+        #expect(try faults() == [])
+    }
+
+    /// The reference doesn't forbid keys it doesn't define.
+    @Test func acceptsUnfamiliarKeys() throws {
+        #expect(try faults { $0["unfamiliar"] = "value" } == [])
+        #expect(try faults(changingDownload: "unfamiliar", to: 1) == [])
     }
 
     @Test(arguments: ["EXAMPLE.ZIP", "example%20app.zip", "Example_v0.10.zip"])
@@ -81,6 +105,22 @@ struct RecipeCatalogTests {
         let problems = try RecipeCatalog(directory: catalog.directory).problems
         #expect(problems.map(\.package) == ["Second.hbarecipe"])
         #expect(problems.map(\.fault) == [.unsupportedSchemaVersion(2)])
+    }
+
+    @Test(arguments: ["Contents/Recipe.plist", "Contents/Resources/en.lproj/Recipe.strings"])
+    func stopsAtAFileItCannotOpen(_ path: String) throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        let file = "Example App.hbarecipe/\(path)"
+        try catalog.setPermissions(0, of: file)
+        #expect(try unreadablePath() == file)
+    }
+
+    @Test func stopsAtAFolderItCannotOpen() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        let folder = "Example App.hbarecipe/Contents/Resources"
+        try catalog.setPermissions(0, of: folder)
+        defer { try? catalog.setPermissions(0o700, of: folder) }
+        #expect(try unreadablePath() == "Example App.hbarecipe")
     }
 
     // MARK: Package layout
@@ -144,13 +184,13 @@ struct RecipeCatalogTests {
         ])
     }
 
-    @Test func reportsUnreadableFiles() throws {
+    @Test func reportsMalformedFiles() throws {
         try catalog.add(TemporaryCatalog.manifest())
         try catalog.write("<plist><dict>", to: "Example App.hbarecipe/Contents/Recipe.plist")
         try catalog.write("\"key\" = \"no end", to: "Example App.hbarecipe/Contents/Resources/en.lproj/Recipe.strings")
         #expect(try faults() == [
-            .unreadableFile("Contents/Recipe.plist"),
-            .unreadableFile("Contents/Resources/en.lproj/Recipe.strings"),
+            .malformedFile("Contents/Recipe.plist"),
+            .malformedFile("Contents/Resources/en.lproj/Recipe.strings"),
         ])
     }
 
@@ -166,6 +206,21 @@ struct RecipeCatalogTests {
         try catalog.add(TemporaryCatalog.manifest())
         try catalog.write(strings, to: "Example App.hbarecipe/Contents/Resources/en.lproj/Recipe.strings")
         #expect(try faults() == [.noEnglishText(key: "recipe.example-app.summary")])
+    }
+
+    @Test func reportsALanguageFolderWithoutAName() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        let path = "Contents/Resources/.lproj/Recipe.strings"
+        try catalog.write("\"recipe.example-app.summary\" = \"Text\";\n", to: "Example App.hbarecipe/\(path)")
+        #expect(try faults() == [.unexpectedFile(path)])
+    }
+
+    @Test(arguments: ["en", "fr"])
+    func reportsAValueThatIsNotText(_ language: String) throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        let path = "Contents/Resources/\(language).lproj/Recipe.strings"
+        try catalog.write(["recipe.example-app.summary": true], to: "Example App.hbarecipe/\(path)")
+        #expect(try faults() == [.valueNotText(path: path, key: "recipe.example-app.summary")])
     }
 
     // MARK: Manifest values
@@ -210,12 +265,14 @@ struct RecipeCatalogTests {
         "https:///releases/",
         "example.com/releases/",
         "https://example.com/my releases/",
+        "https://example.com/#/",
+        "https://example.com/releases/exampleapp.zip#/",
     ])
     func reportsAnUnusableBaseURL(_ url: String) throws {
         #expect(try faults(changingDownload: "baseURL", to: url) == [.baseURLNotUsable(url)])
     }
 
-    @Test(arguments: ["exampleapp.7z", "exampleapp", "files/exampleapp.zip", "..\\exampleapp.zip", "..%2Fexampleapp.zip"])
+    @Test(arguments: ["exampleapp.7z", "exampleapp", "files/exampleapp.zip", "..\\exampleapp.zip", "..%2Fexampleapp.zip", "example%.zip"])
     func reportsAFilenameThatIsNotAZIPName(_ filename: String) throws {
         #expect(try faults(changingDownload: "filename", to: filename) == [.filenameNotAZIP(filename)])
     }
@@ -226,8 +283,6 @@ struct RecipeCatalogTests {
             == [.downloadURLNotUsable("https://example.com/releases/get?file=app.zip")])
         #expect(try faults(changingDownload: "filename", to: "example app.zip")
             == [.downloadURLNotUsable("https://example.com/releases/example app.zip")])
-        #expect(try faults(changingDownload: "baseURL", to: "https://example.com/#/")
-            == [.downloadURLNotUsable("https://example.com/#/exampleapp.zip")])
     }
 
     @Test(arguments: [
