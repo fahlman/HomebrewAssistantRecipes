@@ -23,11 +23,11 @@ struct RecipePackage {
         // Compared by exact path: this Mac's file system would open "recipe.plist" too,
         // but a case-sensitive one, or GitHub, would not.
         var recipeFiles: Set<String> = []
-        for path in try Self.filePaths(in: url) {
-            if path == Self.manifestPath || Self.isStringsPath(path) {
-                recipeFiles.insert(path)
+        for item in try Self.items(in: url) {
+            if item.isRegularFile, item.path == Self.manifestPath || Self.isStringsPath(item.path) {
+                recipeFiles.insert(item.path)
             } else {
-                faults.append(.unexpectedFile(path))
+                faults.append(.unexpectedFile(item.path))
             }
         }
 
@@ -62,15 +62,16 @@ struct RecipePackage {
         self.faults = faults
     }
 
-    /// Paths of everything in the package that isn't a folder, relative to it. A
-    /// symbolic link is listed, not followed, so it can't stand in for a recipe file.
-    private static func filePaths(in package: URL) throws -> [String] {
+    /// Everything in the package that isn't a folder, by path relative to it. Symbolic
+    /// links are listed as they are, not followed, so none can stand in for a recipe file.
+    private static func items(in package: URL) throws -> [(path: String, isRegularFile: Bool)] {
         let files = FileManager.default
-        return try files.subpathsOfDirectory(atPath: package.path(percentEncoded: false)).sorted().filter { path in
-            // Finder leaves these in folders it has shown; Git doesn't need to track them.
-            guard (path as NSString).lastPathComponent != ".DS_Store" else { return false }
+        return try files.subpathsOfDirectory(atPath: package.path(percentEncoded: false)).sorted().compactMap { path in
+            // Finder leaves these in folders it has shown.
+            guard (path as NSString).lastPathComponent != ".DS_Store" else { return nil }
             let item = package.appending(path: path).path(percentEncoded: false)
-            return try files.attributesOfItem(atPath: item)[.type] as? FileAttributeType != .typeDirectory
+            let type = try files.attributesOfItem(atPath: item)[.type] as? FileAttributeType
+            return type == .typeDirectory ? nil : (path, type == .typeRegular)
         }
     }
 

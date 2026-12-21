@@ -131,6 +131,19 @@ struct RecipeCatalogTests {
         #expect(try faults() == [.unexpectedFile("Contents/Extras"), .notARecipePackage])
     }
 
+    @Test func reportsALinkInPlaceOfTheManifest() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        let manifest = catalog.directory.appending(path: "Example App.hbarecipe/Contents/Recipe.plist")
+        let outside = try TemporaryCatalog()
+        let target = outside.directory.appending(path: "Recipe.plist")
+        try FileManager.default.moveItem(at: manifest, to: target)
+        try FileManager.default.createSymbolicLink(at: manifest, withDestinationURL: target)
+        #expect(try faults() == [
+            .unexpectedFile("Contents/Recipe.plist"),
+            .missingFile("Contents/Recipe.plist"),
+        ])
+    }
+
     @Test func reportsUnreadableFiles() throws {
         try catalog.add(TemporaryCatalog.manifest())
         try catalog.write("<plist><dict>", to: "Example App.hbarecipe/Contents/Recipe.plist")
