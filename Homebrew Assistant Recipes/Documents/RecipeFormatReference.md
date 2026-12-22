@@ -180,13 +180,13 @@ A recipe is invalid if any of these is true. A value of the wrong type counts as
 | The `Recipes` folder contains anything that is not a `.hbarecipe` folder | Every item in the catalog must be a recipe. |
 | The package contains a file that is not in the [package layout](#package-layout) | Recipes are metadata and must not bundle other files. |
 | The package, or anything in it, is a symbolic link | A link could stand in for a file outside the package. |
-| `Contents/Recipe.plist` is missing or is not a valid property list | A recipe cannot be read without its manifest. |
+| `Contents/Recipe.plist` is missing or is not a valid property list with a dictionary at its top level | A recipe cannot be read without its manifest. |
 | `schemaVersion` is missing, is not an integer, or is unsupported | Prevents parsing incompatible recipe formats. |
 | `id` is missing, is empty, is not unique, or uses anything but lowercase ASCII letters, numbers, and hyphens | Recipes need stable identifiers. |
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
 | `Contents/Resources/en.lproj/Recipe.strings` is missing or has no text for `summaryKey` | Every recipe needs at least an English summary. |
-| A `Recipe.strings` file is not a valid strings file, or has a value that is not text | These files hold only text for users. |
+| A `Recipe.strings` file is not a valid list of keys and values, or has a value that is not text | These files hold only text for users. |
 | `requiredRecipeIDs` is missing or is not an array of strings | Relationship parsing should be simple and consistent. |
 | `recommendedRecipeIDs` is missing or is not an array of strings | Relationship parsing should be simple and consistent. |
 | A related recipe ID is unknown | Prevents prompts or suggestions from pointing to nonexistent recipes. |
