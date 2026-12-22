@@ -66,7 +66,9 @@ release command.
 
 The recipe check can't tell whether an upstream source is official, whether a
 checksum matches its file, or what a ZIP file contains. Say which of those were
-checked by hand.
+checked by hand. To check a pull request from outside, build the checker from
+`main`, as `SECURITY.md`'s
+[review expectations](SECURITY.md#maintainer-review-expectations) say.
 
 GitHub runs no checks: the repository has no workflows. Run the checks above
 before asking for review.
@@ -78,13 +80,14 @@ dependencies on other packages. Each part may depend only on what its row names.
 
 | Module | Responsible for | Depends on |
 | --- | --- | --- |
-| `RecipeValidator` | Reading recipe packages and finding every broken format rule | Foundation |
+| `RecipeValidator` | Reading recipe packages and finding every broken format rule, except those that need the ZIP file | Foundation |
 | `validate-recipes` | The command: its argument, printed results, and exit code | `RecipeValidator` |
 | `RecipeValidatorTests` | Tests on temporary catalogs, through the public interface | `RecipeValidator` |
 
 The validator reads the recipes; the recipes and the format reference don't
 depend on it. The reference owns the rules: change a rule there and in the
-validator in the same pull request.
+validator in the same pull request, unless the reference marks it as checked by
+hand.
 
 ## Tools
 

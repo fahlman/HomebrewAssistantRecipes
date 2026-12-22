@@ -63,11 +63,13 @@ Use a private security report for issues that could cause unsafe downloads, unsa
 
 Maintainers should review recipe changes for both correctness and safety.
 
-Before accepting a recipe, maintainers should run the [recipe check](CONTRIBUTING.md#checking-your-recipe), which finds recipes that break the format's rules. Then they should check what it can't:
+Before accepting a recipe, maintainers should run the [recipe check](CONTRIBUTING.md#checking-your-recipe), which finds recipes that break the format's rules. Building the checker runs its code on your Mac, so build it from this repository's `main`, not from the pull request, and give it the path to the pull request's `Recipes` folder. If the pull request changes the checker itself, review those changes before running them.
+
+Then they should check what the recipe check can't:
 
 - the download URL points to the intended upstream source
 - the checksum matches the intended upstream release
-- the ZIP file's contents follow the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout), with no absolute paths, `../`, or links
+- the ZIP file's contents follow the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout), with no absolute paths, `../`, or symbolic links
 - the pull request does not add third-party homebrew binaries
 - the recipe does not provide, replace, or change Wilbrand, HackMii, or another exploit setup
 

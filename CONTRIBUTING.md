@@ -41,7 +41,6 @@ Keep the recipe's `id` the same, because other recipes can refer to it. Don't ch
 Public recipes must follow the reference's [recipe requirements](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements). They must also:
 
 - download from a source the upstream project controls
-- avoid bundling third-party homebrew binaries
 - leave Wilbrand, HackMii, and any other exploit setup to the app, which controls them itself
 
 ## Download URLs
@@ -96,11 +95,11 @@ The ZIP file's own folders decide what is installed and where. Before adding or 
 zipinfo usbloadergx_r1283.zip
 ```
 
-Compare every path with the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout). It says which files are installed, and which paths and links make a ZIP file unsafe to use. In the list, a line that starts with `l` is a symbolic link.
+Compare every path with the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout). It says which files are installed, and which paths and links make a ZIP file unsafe to use. In the list, a line that starts with `l` is a symbolic link. Hard links don't show there, so looking for them is left to the app.
 
 ## Checking your recipe
 
-With Xcode installed, run this from the top folder of your clone:
+You need the macOS and Xcode versions under [Toolchain](REPO_AGENTS.md#toolchain), or newer ones. Run this from the top folder of your clone:
 
 ```zsh
 swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"
