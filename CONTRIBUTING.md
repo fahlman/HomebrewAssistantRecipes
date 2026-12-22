@@ -142,7 +142,7 @@ Before adding or updating a recipe, look inside the ZIP file and check that:
 - the files to install are under `apps/` or `wads/`
 - no path is absolute
 - no path contains `../`
-- nothing in it is a symbolic link or a hard link
+- nothing in it is a symbolic link
 
 ## Checking your recipe
 
