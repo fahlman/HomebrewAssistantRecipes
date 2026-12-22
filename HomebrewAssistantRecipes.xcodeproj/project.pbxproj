@@ -6,6 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXFileReference section */
+		94D21A012FD0C0DE005441E5 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CONTRIBUTING.md; sourceTree = "<group>"; };
+		94D21A022FD0C0DE005441E5 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		94D21A032FD0C0DE005441E5 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		94D21A042FD0C0DE005441E5 /* SECURITY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SECURITY.md; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		94A7AE4D2FA9FF4B005441E5 /* Homebrew Assistant Recipes */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -18,7 +25,11 @@
 		94E96CC12FA44D54004218AD = {
 			isa = PBXGroup;
 			children = (
+				94D21A012FD0C0DE005441E5 /* CONTRIBUTING.md */,
 				94A7AE4D2FA9FF4B005441E5 /* Homebrew Assistant Recipes */,
+				94D21A022FD0C0DE005441E5 /* LICENSE */,
+				94D21A032FD0C0DE005441E5 /* README.md */,
+				94D21A042FD0C0DE005441E5 /* SECURITY.md */,
 			);
 			sourceTree = "<group>";
 		};

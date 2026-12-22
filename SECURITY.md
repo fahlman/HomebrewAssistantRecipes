@@ -24,7 +24,7 @@ Recipe packages must be reviewed, validated, and distributed through the officia
 Recipe packages use this layout:
 
 ```text
-Recipes/
+Homebrew Assistant Recipes/Recipes/
 └── USB Loader GX.hbarecipe/
     └── Contents/
         ├── Recipe.plist
@@ -37,7 +37,7 @@ The `.hbarecipe` directory is a repository package format. It is not a user-inst
 
 ## Reporting a vulnerability
 
-Please report suspected security issues privately instead of opening a public issue.
+Please report suspected security issues privately. Do not describe them in a public issue.
 
 Security issues may include:
 
@@ -51,9 +51,11 @@ Security issues may include:
 - a supply-chain concern involving an upstream homebrew project
 - a flaw in the recipe validation or catalog process
 
-To report a vulnerability, use GitHub's private vulnerability reporting for this repository if available. If private vulnerability reporting is not available, contact the maintainers using the contact method listed in the repository README or project website.
+Report a security problem privately with the **Report a vulnerability** button on this repository's [security page](https://github.com/fahlman/HomebrewAssistantRecipes/security), or go straight to the [private report form](https://github.com/fahlman/HomebrewAssistantRecipes/security/advisories/new).
 
-Please include as much detail as possible:
+If the button is missing, open an issue that says only that you have a security report, with no details.
+
+In the private report, include as much detail as possible:
 
 - affected recipe name
 - affected file path
@@ -88,7 +90,7 @@ Before accepting a recipe, maintainers should check that:
 - the files to install are under `apps/` or `wads/` in the ZIP file
 - paths in the ZIP file are not absolute
 - paths in the ZIP file do not contain `../`
-- the recipe follows the rest of the [format reference](Documents/RecipeFormatReference.md#recipe-requirements)
+- the recipe follows the rest of the [format reference](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements)
 - English localization strings are present
 - the recipe does not bundle third-party homebrew binaries
 

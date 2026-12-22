@@ -11,9 +11,10 @@ the recipe validator, a command-line tool for the Mac.
 
 - **Owner:** Ryan.
 - **Primary checkout:** `/Users/ryan/Developer/Homebrew Assistant Recipes`.
-- **Content:** under `Homebrew Assistant Recipes/`. Read its `README.md`,
-  `CONTRIBUTING.md`, `SECURITY.md`, and `Documents/RecipeFormatReference.md`, which
-  owns the recipe format; the other documents point to it.
+- **Documents:** `README.md`, `CONTRIBUTING.md`, and `SECURITY.md` are in the top
+  folder, where GitHub finds them. Read them and
+  `Homebrew Assistant Recipes/Documents/RecipeFormatReference.md`, which owns the
+  recipe format; the other documents point to it.
 - **Recipes:** at `Homebrew Assistant Recipes/Recipes/<name>.hbarecipe/`. The
   canonical manifest is `Contents/Recipe.plist`; localized strings live in
   `Contents/Resources/<language>.lproj/Recipe.strings`.
