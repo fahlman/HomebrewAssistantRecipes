@@ -69,7 +69,7 @@ Then they should check what the recipe check can't:
 
 - the download URL points to the intended upstream source
 - the checksum matches the intended upstream release
-- the ZIP file's contents follow the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout), with no absolute paths, `../`, or symbolic links
+- the ZIP file passes the check in [Looking inside the ZIP file](CONTRIBUTING.md#looking-inside-the-zip-file)
 - the pull request does not add third-party homebrew binaries
 - the recipe does not provide, replace, or change Wilbrand, HackMii, or another exploit setup
 

@@ -160,8 +160,8 @@ The downloaded ZIP file determines the SD card layout. A recipe doesn't choose w
 | ZIP content | Behavior |
 |---|---|
 | `apps/<homebrew-app-folder>/...` | Copied to the same relative path on the SD card. |
-| `wads/<file>.wad`, with `.wad` in uppercase or lowercase | Copied to the same relative path on the SD card. |
-| Anything else, such as a file of another kind in `wads/` | Not installed. |
+| `wads/<file>.wad` | Copied to the same relative path on the SD card. |
+| Anything else, including folders and other kinds of files in `wads/` | Not installed. |
 | Absolute paths or paths containing `../` | Makes the whole ZIP file invalid. |
 | Symbolic links or hard links | Makes the whole ZIP file invalid. |
 
@@ -200,9 +200,9 @@ A value of the wrong type counts as missing. Text counts as empty when it has on
 | `download.filename` is missing, contains `/` or `\`, is not a valid file name, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
 | `download.baseURL` followed by `download.filename` is not a valid address for that file | Homebrew Assistant downloads from exactly that address. |
 | `download.checksumSHA256` is missing, is not lowercase hexadecimal, is not exactly 64 characters, or does not match the ZIP file | Prevents silent tampering or corrupted downloads. |
-| The ZIP file has nothing to install, or is invalid, under [Archive layout](#archive-layout) | Homebrew Assistant installs only files with a safe, known place on the SD card. |
+| The ZIP file is invalid under [Archive layout](#archive-layout) | An unsafe path or link could write outside the allowed folders on the SD card. |
 
-The recipe check doesn't download anything, so the last row, and whether the checksum matches the ZIP file, are [checked by hand](../../CONTRIBUTING.md#looking-inside-the-zip-file).
+The recipe check doesn't download anything, so the last row, and whether the checksum matches the ZIP file, are [checked by hand](../../CONTRIBUTING.md#looking-inside-the-zip-file). That check can't find hard links.
 
 ## Example: Priiloader Launcher requires Priiloader Installer
 

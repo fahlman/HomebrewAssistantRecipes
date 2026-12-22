@@ -95,7 +95,13 @@ The ZIP file's own folders decide what is installed and where. Before adding or 
 zipinfo usbloadergx_r1283.zip
 ```
 
-Compare every path with the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout). It says which files are installed, and which paths and links make a ZIP file unsafe to use. In the list, a line that starts with `l` is a symbolic link. Hard links don't show there, so looking for them is left to the app.
+Compare the list with the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout), and check that:
+
+- the files to install are in the places it allows
+- no path is absolute or contains `../`
+- no line starts with `l`, which marks a symbolic link
+
+The archive layout also forbids hard links, but they look like ordinary files in this list. You don't need to look for them, and passing this check doesn't mean there are none. Homebrew Assistant must refuse them when it opens the ZIP file.
 
 ## Checking your recipe
 
