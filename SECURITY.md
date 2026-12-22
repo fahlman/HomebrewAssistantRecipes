@@ -1,12 +1,12 @@
 # Security Policy
 
-This repository contains public recipe packages used by Homebrew Assistant.
+This repository contains public recipe packages for Homebrew Assistant.
 
 Recipes are metadata. They describe how Homebrew Assistant can fetch, verify, and install third-party Wii homebrew from its original sources. Recipes do not contain bundled homebrew binaries.
 
 ## Supported security model
 
-Homebrew Assistant installs recipes through its official recipe catalog.
+Homebrew Assistant will load recipes only from its official recipe catalog. It can't load them yet, as the README's [status](README.md#status) says.
 
 Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
 
@@ -93,14 +93,15 @@ Before accepting a recipe, maintainers should check that:
 - the recipe follows the rest of the [format reference](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements)
 - English localization strings are present
 - the recipe does not bundle third-party homebrew binaries
+- the recipe does not provide, replace, or change Wilbrand, HackMii, or another exploit setup
 
 ## User guidance
 
 Do not download recipe packages from this repository and attempt to install them manually.
 
-To install homebrew, open Homebrew Assistant and select the app you want in the Choose Homebrew step.
+Once Homebrew Assistant can load recipes, you will choose homebrew from its verified catalog in the app and decide when to save it to your SD card.
 
-If you downloaded a `.hbarecipe` directory manually, do not treat it as installable. Homebrew Assistant uses the official recipe catalog as the trusted installation path.
+If you downloaded a `.hbarecipe` directory manually, do not treat it as installable. Homebrew Assistant will trust only recipes from its official recipe catalog.
 
 ## Scope
 
