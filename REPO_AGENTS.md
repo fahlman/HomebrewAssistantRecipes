@@ -53,20 +53,26 @@ release command.
 
 ## Checks
 
-| Change | Check |
+Run what the row says from the repository root. A change that fits several rows
+needs the checks from each, once.
+
+| Change | Checks |
 | --- | --- |
-| A recipe | The recipe check |
-| A recipe's download | The recipe check, then by hand: the source is official, the checksum matches the file, and the ZIP layout is allowed |
-| The validator, or the format reference's rules | The validator's tests, then the recipe check |
-| The Xcode project | `xcodebuild -list -project HomebrewAssistantRecipes.xcodeproj` reads it without an error |
-| Other documents only | `git diff --check`, and that changed links resolve |
+| Documents, `LICENSE`, or `.gitignore` | `git diff --check <base> <head>`, then by hand: changed links resolve |
+| The format reference's rules | The documents row, then the source row |
+| Settings or toolchain: `Package.swift`, or the versions under [Toolchain](#toolchain) | The source row |
+| The Xcode project | `xcodebuild -list -project HomebrewAssistantRecipes.xcodeproj`, which must read it without an error |
+| Source: the validator or its tests | `swift test --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator"`, then the recipe check: `swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"` |
+| A recipe | `swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"` |
+| A recipe's download | The recipe row, then by hand: the source is official, the checksum matches the file (`shasum -a 256 <file>`), and the ZIP layout is allowed |
+| A release | None: this repository has no release process, as [Releases](#releases) says |
 
 The recipe check can't tell whether an upstream source is official, whether a
 checksum matches its file, or what a ZIP file contains. Say which of those were
 checked by hand.
 
-GitHub runs no checks: the repository has no workflows. Run the checks above
-before asking for review.
+Nothing runs automatically: the repository has no GitHub workflows and no commit
+or push hooks. Run the checks above before asking for review.
 
 ## Modules
 
