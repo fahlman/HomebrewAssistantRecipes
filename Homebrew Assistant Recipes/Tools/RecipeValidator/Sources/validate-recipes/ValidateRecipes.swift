@@ -23,7 +23,7 @@ struct ValidateRecipes {
         }
 
         for problem in catalog.problems {
-            print(problem)
+            print(oneLine(problem.description))
         }
         guard catalog.problems.isEmpty else {
             print("Recipes checked: \(catalog.recipeCount). Problems found: \(catalog.problems.count).")
@@ -33,7 +33,20 @@ struct ValidateRecipes {
     }
 
     private static func stop(_ message: String) -> Never {
-        FileHandle.standardError.write(Data((message + "\n").utf8))
+        FileHandle.standardError.write(Data((oneLine(message) + "\n").utf8))
         exit(2)
+    }
+
+    /// Results repeat text from recipes and file names. Shows control, format, and line
+    /// characters as codes, so each result stays on one line.
+    private static func oneLine(_ text: String) -> String {
+        text.unicodeScalars.map { scalar in
+            switch scalar.properties.generalCategory {
+            case .control, .format, .lineSeparator, .paragraphSeparator:
+                "\\u{\(String(scalar.value, radix: 16, uppercase: true))}"
+            default:
+                String(scalar)
+            }
+        }.joined()
     }
 }
