@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "RecipeValidator",
-    platforms: [.macOS("27.3")],
+    platforms: [.macOS("27.3.1")],
     targets: [
         .target(name: "RecipeValidator"),
         .executableTarget(name: "validate-recipes", dependencies: ["RecipeValidator"]),

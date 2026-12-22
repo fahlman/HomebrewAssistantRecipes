@@ -26,7 +26,7 @@ the recipe validator, a command-line tool for the Mac.
 | Xcode | 27.3 (`27C47`) |
 | Swift | 6.4.4, language mode 6 |
 | SDK | macOS 27.3 |
-| Minimum macOS | 27.3; 27.3.1 is newer, and moving to it is a separate task, [fahlman/HomebrewAssistantRecipes#13](https://github.com/fahlman/HomebrewAssistantRecipes/issues/13) |
+| Minimum macOS | 27.3.1 |
 
 The block covers the validator, which no app uses. Recipes are metadata, so no
 compiler or deployment target applies to them, and the root Xcode project only
