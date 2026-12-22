@@ -37,7 +37,7 @@ The `.hbarecipe` directory is a repository package format. It is not a user-inst
 
 ## Reporting a vulnerability
 
-Please report suspected security issues privately instead of opening a public issue.
+Please report suspected security issues privately. Do not describe them in a public issue.
 
 Security issues may include:
 
@@ -51,9 +51,11 @@ Security issues may include:
 - a supply-chain concern involving an upstream homebrew project
 - a flaw in the recipe validation or catalog process
 
-To report a vulnerability, use this repository's [private vulnerability report form](https://github.com/fahlman/HomebrewAssistantRecipes/security/advisories/new) on GitHub.
+Report a security problem privately with the **Report a vulnerability** button on this repository's [security page](https://github.com/fahlman/HomebrewAssistantRecipes/security), or go straight to the [private report form](https://github.com/fahlman/HomebrewAssistantRecipes/security/advisories/new).
 
-Please include as much detail as possible:
+If the button is missing, open an issue that says only that you have a security report, with no details.
+
+In the private report, include as much detail as possible:
 
 - affected recipe name
 - affected file path

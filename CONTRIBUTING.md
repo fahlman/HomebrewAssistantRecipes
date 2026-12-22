@@ -182,9 +182,9 @@ If you are unsure whether a change is security-sensitive, mention that in the pu
 
 ## Reporting security issues
 
-Do not open a public issue for suspected security vulnerabilities.
+Do not describe a suspected security vulnerability in a public issue or pull request.
 
-See `SECURITY.md` for private reporting guidance.
+[SECURITY.md](SECURITY.md#reporting-a-vulnerability) says how to report one privately, and what to do if the private report button is missing.
 
 ## License
 
