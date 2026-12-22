@@ -17,8 +17,6 @@ the recipe validator, a command-line tool for the Mac.
 - **Recipes:** at `Homebrew Assistant Recipes/Recipes/<name>.hbarecipe/`. The
   canonical manifest is `Contents/Recipe.plist`; localized strings live in
   `Contents/Resources/<language>.lproj/Recipe.strings`.
-- **Empty schema:** `Homebrew Assistant Recipes/Schemas/Recipe.schema.json` is an
-  empty file and defines nothing.
 
 ## Toolchain
 
