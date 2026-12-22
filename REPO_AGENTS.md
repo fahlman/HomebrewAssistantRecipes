@@ -13,8 +13,11 @@ the recipe validator, a command-line tool for the Mac.
 - **Primary checkout:** `/Users/ryan/Developer/Homebrew Assistant Recipes`.
 - **Documents:** `README.md`, `CONTRIBUTING.md`, and `SECURITY.md` are in the top
   folder, where GitHub finds them. Read them and
-  `Homebrew Assistant Recipes/Documents/RecipeFormatReference.md`, which owns the
-  recipe format; the other documents point to it.
+  `Homebrew Assistant Recipes/Documents/RecipeFormatReference.md`. State each rule
+  in full only in its owner, and link to it from the others:
+  - the reference owns the recipe format, including the ZIP file's layout;
+  - `CONTRIBUTING.md` owns the steps and the choice of a download source;
+  - `SECURITY.md` owns how recipes are trusted, reported, and reviewed.
 - **Recipes:** at `Homebrew Assistant Recipes/Recipes/<name>.hbarecipe/`. The
   canonical manifest is `Contents/Recipe.plist`; localized strings live in
   `Contents/Resources/<language>.lproj/Recipe.strings`.
@@ -120,14 +123,12 @@ recipes only from its official verified catalog.
   Distribution goes through the app's official verified catalog, not manual
   opening or import of loose `.hbarecipe` directories.
 - Use stable official upstream URLs and SHA-256 checksums for remote downloads.
-  The ZIP file's own folders decide where files go: only `apps/` and `wads/` are
-  installed. Reject ZIP files with absolute paths or parent traversal.
-  Localization supplies text, never installation behavior.
-- Include English strings. When the upstream version changes, update `baseURL`,
-  `filename`, and `checksumSHA256` together, and check the ZIP layout again.
-  `schemaVersion` is the only version key; it changes only with the format.
-- Follow the contribution checklist: validate plist structure and schema fields,
-  localization, upstream identity, checksums, and the ZIP layout. Do not claim
-  a download or installation was tested without actually verifying it.
+  Reject a ZIP file that the reference's
+  [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout)
+  calls invalid.
+- When the upstream version changes, follow
+  [Updating a recipe](CONTRIBUTING.md#updating-a-recipe).
+- Follow the [contribution checklist](CONTRIBUTING.md#pull-request-checklist). Do
+  not claim a download or installation was tested without actually verifying it.
 - Follow `SECURITY.md` for private vulnerability reporting; do not publish
   sensitive vulnerability details in an ordinary public issue.

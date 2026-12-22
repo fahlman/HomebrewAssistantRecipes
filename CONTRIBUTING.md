@@ -2,70 +2,39 @@
 
 Thank you for helping improve the Homebrew Assistant recipe catalog.
 
-This repository contains public recipe packages for Homebrew Assistant. Recipes describe how Homebrew Assistant can safely fetch, verify, and install third-party Wii homebrew from its original sources.
-
-Recipes do not contain bundled homebrew binaries.
-
 ## Before you start
 
 Please read these files before opening a pull request:
 
-- [README.md](README.md)
-- [SECURITY.md](SECURITY.md)
-- [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md)
+- [README.md](README.md) says what recipes are for, and that the app [can't load them yet](README.md#status).
+- [SECURITY.md](SECURITY.md) says how recipes are trusted and reviewed.
+- [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md) defines every key and rule of the recipe format.
 
-Homebrew Assistant will load recipes only from its official recipe catalog, and it can't load them yet, as the README's [status](README.md#status) says. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
-
-## Recipe package layout
-
-Each recipe should live in its own `.hbarecipe` directory under `Homebrew Assistant Recipes/Recipes/`.
-
-Use this layout:
-
-```text
-Homebrew Assistant Recipes/Recipes/
-└── USB Loader GX.hbarecipe/
-    └── Contents/
-        ├── Recipe.plist
-        └── Resources/
-            └── en.lproj/
-                └── Recipe.strings
-```
-
-`Recipe.plist` is the recipe's manifest: its name, its related recipes, and the ZIP file to download.
-
-`Recipe.strings` contains localized user-facing strings for the recipe.
-
-At minimum, every recipe must include English strings:
-
-```text
-Contents/Resources/en.lproj/Recipe.strings
-```
-
-[RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md) defines every key and rule. If anything here disagrees with it, follow the reference and please report the difference.
+This guide covers the steps and doesn't repeat the format's rules. If anything here disagrees with the reference, follow the reference and please report the difference.
 
 ## Adding a recipe
 
 To add a recipe:
 
-1. Create a new `.hbarecipe` directory under `Homebrew Assistant Recipes/Recipes/`.
+1. Create a new package under `Homebrew Assistant Recipes/Recipes/`, using the reference's [package layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#package-layout).
 2. Add `Contents/Recipe.plist`, starting from the reference's [minimal example](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#minimal-recipe-example).
-3. Add `Contents/Resources/en.lproj/Recipe.strings`.
-4. Use a stable upstream download URL.
-5. Add the ZIP file's SHA-256 checksum.
-6. Make sure the ZIP file has the [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout) the reference allows.
-7. Open a pull request with a clear description of the recipe and upstream source.
+3. Add the English text in `Contents/Resources/en.lproj/Recipe.strings`.
+4. Choose a stable upstream [download URL](#download-urls).
+5. Add the ZIP file's [checksum](#checksums).
+6. [Look inside the ZIP file](#looking-inside-the-zip-file).
+7. [Run the recipe check](#checking-your-recipe).
+8. Open a pull request with a clear description of the recipe and upstream source.
 
 ## Updating a recipe
 
 When the upstream homebrew app has a new version:
 
 - update `baseURL`, `filename`, and `checksumSHA256` in the `download` dictionary together
-- check the new ZIP file's archive layout again
+- [look inside the new ZIP file](#looking-inside-the-zip-file) again
 - update localized strings if the user-facing text changes
 - explain the reason for the update in the pull request
 
-Keep the recipe's `id` the same, because other recipes can refer to it. Recipes have no version number of their own: `schemaVersion` is the version of the recipe format, not of the recipe or the app.
+Keep the recipe's `id` the same, because other recipes can refer to it. Don't change `schemaVersion`, which is the [format's version](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#versioning-rules), not the recipe's.
 
 ## Recipe requirements
 
@@ -95,15 +64,13 @@ Avoid:
 
 ## Checksums
 
-Every recipe must include the SHA-256 checksum of its ZIP file as `checksumSHA256`: exactly 64 lowercase hexadecimal characters, with nothing before or after them.
-
-To calculate it on macOS:
+Download the ZIP file from the address in the recipe, and calculate its SHA-256 checksum on macOS:
 
 ```zsh
 shasum -a 256 usbloadergx_r1283.zip
 ```
 
-Example:
+Copy the 64 characters before the file's name into `checksumSHA256`:
 
 ```text
 83e3fa9e18fd715c9617125d674b4b965eddff2ee8c54f11394c0bbc04a421a2
@@ -113,36 +80,23 @@ Checksums protect users from corrupted downloads, changed upstream files, and so
 
 ## Localization
 
-Recipe user-facing strings live in `Recipe.strings` files inside `.lproj` folders.
-
-Example:
-
-```text
-Contents/Resources/en.lproj/Recipe.strings
-```
-
-Example string:
+A recipe's summary is the text for its `summaryKey` in each `Recipe.strings` file:
 
 ```text
 "recipe.usb-loader-gx.summary" = "Install USB Loader GX on your SD card.";
 ```
 
-The key must match the manifest's `summaryKey`. The app's name isn't localized; it goes in the manifest's `name`.
+The app's name isn't localized; it goes in the manifest's `name`. Languages other than English are welcome. The reference's [localized strings](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#localized-strings) section has the rules.
 
-Every recipe must include English strings. Additional localizations are welcome.
+## Looking inside the ZIP file
 
-Do not put install behavior in localization files. Localization files are only for user-facing text.
+The ZIP file's own folders decide what is installed and where. Before adding or updating a recipe, list what the file contains:
 
-## Path safety
+```zsh
+zipinfo usbloadergx_r1283.zip
+```
 
-A recipe doesn't choose where files go. The ZIP file's own folders do: only what is under `apps/` or `wads/` is installed, at the same place on the SD card.
-
-Before adding or updating a recipe, look inside the ZIP file and check that:
-
-- the files to install are under `apps/` or `wads/`
-- no path is absolute
-- no path contains `../`
-- nothing in it is a symbolic link or a hard link
+Compare every path with the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout). It says which files are installed, and which paths and links make a ZIP file unsafe to use. In the list, a line that starts with `l` is a symbolic link.
 
 ## Checking your recipe
 
@@ -152,7 +106,7 @@ With Xcode installed, run this from the top folder of your clone:
 swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"
 ```
 
-It checks every recipe against the format reference without downloading anything, and names each recipe that breaks a rule. It can't check the ZIP file itself, so you still need to confirm its source, checksum, and archive layout.
+It checks every recipe against the format reference without downloading anything, and names each recipe that breaks a rule. It can't check the ZIP file itself, so you still need to confirm its source, checksum, and contents.
 
 The reference says which files a [package](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#package-layout) may contain, and that [keys it doesn't define](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#top-level-keys) are ignored, so check the spelling of any key you add.
 
@@ -161,13 +115,9 @@ The reference says which files a [package](Homebrew%20Assistant%20Recipes/Docume
 Before opening a pull request, check that:
 
 - the recipe check above finds no problems
-- the recipe package uses the documented `.hbarecipe/Contents` layout
-- `Recipe.plist` is valid plist
-- required keys are present and follow the reference
 - the download URL points to the intended upstream source
-- `checksumSHA256` matches the intended upstream release
-- the ZIP file's archive layout is allowed
-- English strings are present for the manifest's `summaryKey`
+- `checksumSHA256` matches the file from that source
+- you looked inside the ZIP file, and its layout is allowed
 - no third-party homebrew binaries are included
 - the pull request explains what changed and why
 
