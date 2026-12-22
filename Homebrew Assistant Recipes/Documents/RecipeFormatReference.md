@@ -157,7 +157,7 @@ Homebrew Assistant forms the download URL by appending `filename` to `baseURL`.
 
 | Key | Type | Required | Description |
 |---|---:|---:|---|
-| `baseURL` | String | Yes | HTTPS base URL for the download. Must end with `/` and must not contain a query string. |
+| `baseURL` | String | Yes | HTTPS base URL for the download. Must end with `/` and must not contain a query string or a fragment. |
 | `filename` | String | Yes | ZIP filename exactly as it appears in the valid download URL. Must be a filename only, not a path. |
 | `checksumSHA256` | String | Yes | Lowercase SHA-256 checksum for the downloaded ZIP file. Must be exactly 64 hexadecimal characters. |
 
@@ -201,6 +201,7 @@ A recipe is invalid if any of these is true:
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
 | `Contents/Resources/en.lproj/Recipe.strings` has no text for `summaryKey` | Every recipe needs at least an English summary. |
+| A `Recipe.strings` file has a value that is not text | These files hold only text for users. |
 | `requiredRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
 | `recommendedRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
 | A related recipe ID is unknown | Prevents prompts or suggestions from pointing to nonexistent recipes. |
@@ -208,8 +209,8 @@ A recipe is invalid if any of these is true:
 | A related recipe array contains duplicate IDs | Prevents duplicate prompts or suggestions. |
 | The same ID appears in both `requiredRecipeIDs` and `recommendedRecipeIDs` | A related recipe should not be both required and recommended by the same recipe. |
 | `download` is missing or is not a dictionary | Every recipe must reference exactly one ZIP download. |
-| `download.baseURL` is missing, is not HTTPS, does not end with `/`, or contains a query string | Keeps download URL construction simple and safe. |
-| `download.filename` is missing, contains `/` or `\`, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
+| `download.baseURL` is missing, is not HTTPS, does not end with `/`, or contains a query string or a fragment | Keeps download URL construction simple and safe. |
+| `download.filename` is missing, contains `/` or `\`, is not a valid file name, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
 | `download.checksumSHA256` is missing, is not lowercase hexadecimal, or is not exactly 64 characters | Prevents silent tampering or corrupted downloads. |
 
 ## Example: Priiloader Launcher requires Priiloader Installer
