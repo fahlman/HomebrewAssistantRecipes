@@ -97,7 +97,7 @@ zipinfo usbloadergx_r1283.zip
 
 Compare the list with the reference's [archive layout](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#archive-layout), and check that:
 
-- the files to install are in the places it allows
+- every file the homebrew needs is in a place it allows, and there is at least one
 - no path is absolute or contains `../`
 - no line starts with `l`, which marks a symbolic link
 
