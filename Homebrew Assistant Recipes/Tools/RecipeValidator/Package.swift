@@ -7,7 +7,7 @@ let package = Package(
     targets: [
         .target(name: "RecipeValidator"),
         .executableTarget(name: "validate-recipes", dependencies: ["RecipeValidator"]),
-        .testTarget(name: "RecipeValidatorTests", dependencies: ["RecipeValidator"]),
+        .testTarget(name: "RecipeValidatorTests", dependencies: ["RecipeValidator", "validate-recipes"]),
     ],
     swiftLanguageModes: [.v6]
 )

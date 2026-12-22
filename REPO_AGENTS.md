@@ -83,7 +83,7 @@ dependencies on other packages. Each part may depend only on what its row names.
 | --- | --- | --- |
 | `RecipeValidator` | Reading recipe packages and finding every broken format rule | Foundation |
 | `validate-recipes` | The command: its argument, printed results, and exit code | `RecipeValidator` |
-| `RecipeValidatorTests` | Tests on temporary catalogs, through the public interface | `RecipeValidator` |
+| `RecipeValidatorTests` | Tests on temporary catalogs, through the library's public interface and the built command | `RecipeValidator`, `validate-recipes` |
 
 The validator reads the recipes; the recipes and the format reference don't
 depend on it. The reference owns the rules: change a rule there and in the
