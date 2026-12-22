@@ -184,6 +184,17 @@ struct RecipeCatalogTests {
         ])
     }
 
+    @Test func reportsAFolderAndALinkNamedLikeTheFinderFile() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        try catalog.write("", to: ".DS_Store/file.txt")
+        let outside = try TemporaryCatalog()
+        try outside.write("outside", to: "file.txt")
+        try FileManager.default.createSymbolicLink(
+            at: catalog.directory.appending(path: "Example App.hbarecipe/Contents/.DS_Store"),
+            withDestinationURL: outside.directory.appending(path: "file.txt"))
+        #expect(try faults() == [.notARecipePackage, .unexpectedFile("Contents/.DS_Store")])
+    }
+
     @Test func reportsMalformedFiles() throws {
         try catalog.add(TemporaryCatalog.manifest())
         try catalog.write("<plist><dict>", to: "Example App.hbarecipe/Contents/Recipe.plist")

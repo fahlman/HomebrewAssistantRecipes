@@ -70,12 +70,18 @@ struct RecipePackage {
     private static func items(in package: URL) throws -> [(path: String, isRegularFile: Bool)] {
         let files = FileManager.default
         return try files.subpathsOfDirectory(atPath: package.path(percentEncoded: false)).sorted().compactMap { path in
-            // Finder leaves these in folders it has shown.
-            guard (path as NSString).lastPathComponent != ".DS_Store" else { return nil }
-            let item = package.appending(path: path).path(percentEncoded: false)
-            let type = try files.attributesOfItem(atPath: item)[.type] as? FileAttributeType
+            let item = package.appending(path: path)
+            guard try !isFinderFile(item) else { return nil }
+            let type = try files.attributesOfItem(atPath: item.path(percentEncoded: false))[.type] as? FileAttributeType
             return type == .typeDirectory ? nil : (path: path, isRegularFile: type == .typeRegular)
         }
+    }
+
+    /// The file Finder leaves in folders it has shown, which is not part of a recipe.
+    /// A folder or a link with the same name is something else, so it is not ignored.
+    static func isFinderFile(_ url: URL) throws -> Bool {
+        guard url.lastPathComponent == ".DS_Store" else { return false }
+        return try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true
     }
 
     private static func isStringsPath(_ path: String) -> Bool {
