@@ -128,7 +128,8 @@ struct RecipeCatalogTests {
     @Test func reportsStrayItemsBesideTheRecipes() throws {
         try catalog.add(TemporaryCatalog.manifest())
         try catalog.write("", to: "Other App/Contents/Recipe.plist")
-        #expect(try faults() == [.notARecipePackage])
+        try catalog.write("", to: "Recipe.hbarecipe")
+        #expect(try faults() == [.notARecipePackage, .notARecipePackage])
     }
 
     @Test func reportsMissingFiles() throws {
@@ -205,6 +206,18 @@ struct RecipeCatalogTests {
         ])
     }
 
+    /// Each is a valid property list, but not one that holds keys and values.
+    @Test func reportsFilesWithoutKeys() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        let list = "<plist version=\"1.0\"><array/></plist>"
+        try catalog.write(list, to: "Example App.hbarecipe/Contents/Recipe.plist")
+        try catalog.write(list, to: "Example App.hbarecipe/Contents/Resources/en.lproj/Recipe.strings")
+        #expect(try faults() == [
+            .malformedFile("Contents/Recipe.plist"),
+            .malformedFile("Contents/Resources/en.lproj/Recipe.strings"),
+        ])
+    }
+
     // MARK: English text
 
     /// USB Loader GX shipped with a strings file holding one empty line.
@@ -212,6 +225,7 @@ struct RecipeCatalogTests {
         "\n",
         "\"recipe.other.summary\" = \"Another recipe.\";\n",
         "\"recipe.example-app.summary\" = \" \";\n",
+        "\"recipe.example-app.summary\" = \"\\t\\n\";\n",
     ])
     func reportsAMissingEnglishSummary(_ strings: String) throws {
         try catalog.add(TemporaryCatalog.manifest())
@@ -259,9 +273,9 @@ struct RecipeCatalogTests {
         #expect(try faults { $0["schemaVersion"] = "1" } == expected)
     }
 
-    @Test func reportsEmptyText() throws {
-        #expect(try faults { $0["name"] = "" } == [.empty(key: "name")])
-        #expect(try faults { $0["name"] = "  " } == [.empty(key: "name")])
+    @Test(arguments: ["", "  ", "\t\n"])
+    func reportsEmptyText(_ text: String) throws {
+        #expect(try faults { $0["name"] = text } == [.empty(key: "name")])
     }
 
     @Test(arguments: ["Example", "example_app", "example app", "exämple", "example.app"])
