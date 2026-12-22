@@ -53,20 +53,26 @@ release command.
 
 ## Checks
 
-| Change | Check |
+Run what the row says from the repository root. A change that fits several rows
+needs the checks from each, once.
+
+| Change | Checks |
 | --- | --- |
-| A recipe | The recipe check |
-| A recipe's download | The recipe check, then by hand: the source is official, the checksum matches the file, and the ZIP layout is allowed |
-| The validator, or the format reference's rules | The validator's tests, then the recipe check |
-| The Xcode project | `xcodebuild -list -project HomebrewAssistantRecipes.xcodeproj` reads it without an error |
-| Other documents only | `git diff --check`, and that changed links resolve |
+| Documents, `LICENSE`, or `.gitignore` | `git diff --check <base> <head>`, then by hand: changed links resolve |
+| The format reference's rules | The documents row, then the source row |
+| Settings or toolchain: `Package.swift`, or the versions under [Toolchain](#toolchain) | The source row |
+| The Xcode project | `xcodebuild -list -project HomebrewAssistantRecipes.xcodeproj`, which must read it without an error |
+| Source: the validator or its tests | `swift test --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator"`, then the recipe check: `swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"` |
+| A recipe | `swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" validate-recipes "Homebrew Assistant Recipes/Recipes"` |
+| A recipe's download | The recipe row, then by hand: the source is official, the checksum matches the file (`shasum -a 256 <file>`), and the ZIP layout is allowed (`zipinfo <file>`) |
+| A release | None: this repository has no release process, as [Releases](#releases) says |
 
 The recipe check can't tell whether an upstream source is official, whether a
 checksum matches its file, or what a ZIP file contains. Say which of those were
 checked by hand.
 
-GitHub runs no checks: the repository has no workflows. Run the checks above
-before asking for review.
+Nothing runs automatically: the repository has no GitHub workflows and no commit
+or push hooks. Run the checks above before asking for review.
 
 ## Modules
 
@@ -89,17 +95,25 @@ validator in the same pull request.
 | --- | --- | --- |
 | `swift` | Building, testing, and running the validator | `/usr/bin/swift`, which runs the selected Xcode's copy |
 | `git` | Source | `/usr/bin/git`, which runs the selected Xcode's copy |
+| `xcodebuild` | Reading the Xcode project | `/usr/bin/xcodebuild`, which runs the selected Xcode's copy |
+| `shasum` | Checking a download's checksum by hand | `/usr/bin/shasum`, part of macOS |
+| `zipinfo` | Listing a ZIP file's contents by hand | `/usr/bin/zipinfo`, part of macOS |
 | `gh` | GitHub | `/opt/local/bin/gh`, installed with MacPorts |
 
 `xcode-select -p` should print `/Applications/Xcode.app/Contents/Developer`, with
 `TOOLCHAINS` unset. If something is missing or doesn't match:
 
-- **Another Swift version answers:** unset `TOOLCHAINS`, and put
+- **Another Swift or Xcode version answers:** unset `TOOLCHAINS`, and put
   `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before the command.
   To select that Xcode for good, ask Ryan to run
   `sudo xcode-select --switch /Applications/Xcode.app`.
-- **Xcode is missing:** ask Ryan to install the version above from Apple's
-  [downloads](https://developer.apple.com/download/all/) into `/Applications`.
+- **Xcode is missing, so `swift`, `git`, or `xcodebuild` fails:** ask Ryan to
+  install the version above from Apple's [downloads](https://developer.apple.com/download/all/)
+  into `/Applications`.
+- **The shell can't find `shasum` or `zipinfo`:** use its full path above. If the
+  file itself is gone, `/usr/bin/openssl dgst -sha256 <file>` gives the same
+  checksum and `/usr/bin/unzip -Z <file>` the same list. If those are gone too,
+  tell Ryan that macOS needs repair, and don't report the check as done.
 - **`gh` is missing or signed out:** ask Ryan to run `sudo port install gh` or
   `gh auth login`.
 
