@@ -19,9 +19,9 @@ USB Loader GX.hbarecipe/
 
 `Contents/Recipe.plist` is the language-neutral recipe manifest.
 
-`Contents/Resources/<language>.lproj/Recipe.strings` contains localized user-facing text referenced by keys in the manifest. English (`en.lproj`) is required, and other languages are optional.
+`Contents/Resources/<language>.lproj/Recipe.strings` contains localized user-facing text referenced by keys in the manifest. English (`en.lproj`) is required. Other languages are optional and can be partial.
 
-A package contains no other files and no symbolic links. File and folder names must match the layout exactly, including uppercase and lowercase letters. The `.DS_Store` files that Finder adds, inside a package or beside it, are ignored.
+The manifest and each `Recipe.strings` must be a regular file, not a symbolic link or anything else in its place. A package contains no other files and no links. File and folder names must match the layout exactly, including uppercase and lowercase letters. The `.DS_Store` files that Finder adds, inside a package or beside it in `Recipes`, are the one exception: they are ignored.
 
 ## Recipe purpose
 
@@ -173,19 +173,21 @@ A new homebrew release should be represented by an updated recipe with a current
 
 ## Recipe requirements
 
-A recipe is invalid if any of these is true. A value of the wrong type counts as missing, and text made only of spaces counts as empty.
+A recipe is invalid if any of these is true, after leaving out Finder's `.DS_Store` files.
+
+A value of the wrong type counts as missing. Text counts as empty when it has only whitespace, such as spaces, tabs, or line breaks.
 
 | Problem | Why it matters |
 |---|---|
 | The `Recipes` folder contains anything that is not a `.hbarecipe` folder | Every item in the catalog must be a recipe. |
-| The package contains a file that is not in the [package layout](#package-layout) | Recipes are metadata and must not bundle other files. |
+| The package contains anything but folders and the regular files in the [package layout](#package-layout) | Recipes are metadata and must not bundle other files. |
 | The package, or anything in it, is a symbolic link | A link could stand in for a file outside the package. |
 | `Contents/Recipe.plist` is missing or is not a valid property list with a dictionary at its top level | A recipe cannot be read without its manifest. |
 | `schemaVersion` is missing, is not an integer, or is unsupported | Prevents parsing incompatible recipe formats. |
 | `id` is missing, is empty, is not unique, or uses anything but lowercase ASCII letters, numbers, and hyphens | Recipes need stable identifiers. |
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
-| `Contents/Resources/en.lproj/Recipe.strings` is missing or has no text for `summaryKey` | Every recipe needs at least an English summary. |
+| `Contents/Resources/en.lproj/Recipe.strings` is missing, or its text for `summaryKey` is missing or empty | Every recipe needs at least an English summary. |
 | A `Recipe.strings` file is not a valid list of keys and values, or has a value that is not text | These files hold only text for users. |
 | `requiredRecipeIDs` is missing or is not an array of strings | Relationship parsing should be simple and consistent. |
 | `recommendedRecipeIDs` is missing or is not an array of strings | Relationship parsing should be simple and consistent. |
