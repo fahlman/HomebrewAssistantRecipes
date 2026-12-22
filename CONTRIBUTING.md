@@ -142,6 +142,7 @@ Before adding or updating a recipe, look inside the ZIP file and check that:
 - the files to install are under `apps/` or `wads/`
 - no path is absolute
 - no path contains `../`
+- nothing in it is a symbolic link or a hard link
 
 ## Checking your recipe
 
@@ -153,7 +154,7 @@ swift run --package-path "Homebrew Assistant Recipes/Tools/RecipeValidator" vali
 
 It checks every recipe against the format reference without downloading anything, and names each recipe that breaks a rule. It can't check the ZIP file itself, so you still need to confirm its source, checksum, and archive layout.
 
-Keys the reference doesn't define are ignored, so check the spelling of any key you add. Files that aren't part of the package layout are reported.
+The reference says which files a [package](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#package-layout) may contain, and that [keys it doesn't define](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#top-level-keys) are ignored, so check the spelling of any key you add.
 
 ## Pull request checklist
 

@@ -4,7 +4,7 @@ This document describes the public Homebrew Assistant recipe package format for 
 
 ## Package layout
 
-A recipe package should use this layout:
+Every item in the `Recipes` folder is a recipe package. A package uses this layout:
 
 ```text
 USB Loader GX.hbarecipe/
@@ -19,13 +19,15 @@ USB Loader GX.hbarecipe/
 
 `Contents/Recipe.plist` is the language-neutral recipe manifest.
 
-`Contents/Resources/<language>.lproj/Recipe.strings` contains localized user-facing text referenced by keys in the manifest.
+`Contents/Resources/<language>.lproj/Recipe.strings` contains localized user-facing text referenced by keys in the manifest. English (`en.lproj`) is required, and other languages are optional.
+
+A package contains no other files and no symbolic links. File and folder names must match the layout exactly, including uppercase and lowercase letters. The `.DS_Store` files that Finder adds, inside a package or beside it, are ignored.
 
 ## Recipe purpose
 
 A recipe package is a bundle directory with the `.hbarecipe` extension. Its canonical manifest is `Contents/Recipe.plist`.
 
-Recipes are declarative metadata. They are not the homebrew app itself, and they should not contain bundled homebrew binaries or files. Third-party homebrew files should come from their original source.
+Recipes are declarative metadata. They are not the homebrew app itself, and they must not contain bundled homebrew binaries or files. Third-party homebrew files should come from their original source.
 
 Recipes let Homebrew Assistant support homebrew apps without hard-coding every app-specific workflow into the app binary.
 
@@ -89,6 +91,8 @@ This example shows the basic shape of a recipe. Public recipes must include a SH
 | `requiredRecipeIDs` | Array of strings | Yes | Recipe IDs that this recipe depends on. Use an empty array when there are none. |
 | `recommendedRecipeIDs` | Array of strings | Yes | Optional related recipe IDs Homebrew Assistant should suggest. Use an empty array when there are none. |
 | `download` | Dictionary | Yes | The ZIP file Homebrew Assistant should download and verify. |
+
+Keys that this reference does not define are ignored, both here and in the `download` dictionary.
 
 ## Localized strings
 
@@ -183,6 +187,7 @@ The downloaded ZIP file determines the SD card layout.
 | `wads/<file>.wad` | Copied to the same relative path on the SD card. |
 | Anything outside `apps/` or `wads/` | Not treated as installable recipe content. |
 | Absolute paths or paths containing `../` | Invalid. |
+| Symbolic links or hard links | Invalid. |
 
 ## Versioning rules
 
@@ -192,25 +197,30 @@ A new homebrew release should be represented by an updated recipe with a current
 
 ## Recipe requirements
 
-A recipe is invalid if any of these is true:
+A recipe is invalid if any of these is true. A value of the wrong type counts as missing, and text made only of spaces counts as empty.
 
 | Problem | Why it matters |
 |---|---|
+| The `Recipes` folder contains anything that is not a `.hbarecipe` folder | Every item in the catalog must be a recipe. |
+| The package contains a file that is not in the [package layout](#package-layout) | Recipes are metadata and must not bundle other files. |
+| The package, or anything in it, is a symbolic link | A link could stand in for a file outside the package. |
+| `Contents/Recipe.plist` is missing or is not a valid property list | A recipe cannot be read without its manifest. |
 | `schemaVersion` is missing, is not an integer, or is unsupported | Prevents parsing incompatible recipe formats. |
-| `id` is missing, is not unique, or uses unsupported characters | Recipes need stable identifiers. |
+| `id` is missing, is empty, is not unique, or uses unsupported characters | Recipes need stable identifiers. |
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
-| `Contents/Resources/en.lproj/Recipe.strings` has no text for `summaryKey` | Every recipe needs at least an English summary. |
-| A `Recipe.strings` file has a value that is not text | These files hold only text for users. |
-| `requiredRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
-| `recommendedRecipeIDs` is missing or is not an array | Relationship parsing should be simple and consistent. |
+| `Contents/Resources/en.lproj/Recipe.strings` is missing or has no text for `summaryKey` | Every recipe needs at least an English summary. |
+| A `Recipe.strings` file is not a valid strings file, or has a value that is not text | These files hold only text for users. |
+| `requiredRecipeIDs` is missing or is not an array of strings | Relationship parsing should be simple and consistent. |
+| `recommendedRecipeIDs` is missing or is not an array of strings | Relationship parsing should be simple and consistent. |
 | A related recipe ID is unknown | Prevents prompts or suggestions from pointing to nonexistent recipes. |
 | A related recipe ID references the recipe's own `id` | Prevents self-referential prompts or suggestions. |
 | A related recipe array contains duplicate IDs | Prevents duplicate prompts or suggestions. |
 | The same ID appears in both `requiredRecipeIDs` and `recommendedRecipeIDs` | A related recipe should not be both required and recommended by the same recipe. |
 | `download` is missing or is not a dictionary | Every recipe must reference exactly one ZIP download. |
-| `download.baseURL` is missing, is not HTTPS, does not end with `/`, or contains a query string or a fragment | Keeps download URL construction simple and safe. |
+| `download.baseURL` is missing, is not a valid HTTPS address, does not end with `/`, or contains a query string or a fragment | Keeps download URL construction simple and safe. |
 | `download.filename` is missing, contains `/` or `\`, is not a valid file name, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
+| `download.baseURL` followed by `download.filename` is not a valid address for that file | Homebrew Assistant downloads from exactly that address. |
 | `download.checksumSHA256` is missing, is not lowercase hexadecimal, or is not exactly 64 characters | Prevents silent tampering or corrupted downloads. |
 
 ## Example: Priiloader Launcher requires Priiloader Installer

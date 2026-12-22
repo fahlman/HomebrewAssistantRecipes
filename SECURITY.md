@@ -90,6 +90,7 @@ Before accepting a recipe, maintainers should check that:
 - the files to install are under `apps/` or `wads/` in the ZIP file
 - paths in the ZIP file are not absolute
 - paths in the ZIP file do not contain `../`
+- the ZIP file contains no symbolic links or hard links
 - the recipe follows the rest of the [format reference](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements)
 - English localization strings are present
 - the recipe does not bundle third-party homebrew binaries

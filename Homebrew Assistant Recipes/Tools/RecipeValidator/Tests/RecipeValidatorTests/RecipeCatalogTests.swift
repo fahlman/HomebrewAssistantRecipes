@@ -72,7 +72,7 @@ struct RecipeCatalogTests {
         #expect(try faults() == [])
     }
 
-    /// The reference doesn't forbid keys it doesn't define.
+    /// The reference says keys it doesn't define are ignored.
     @Test func acceptsUnfamiliarKeys() throws {
         #expect(try faults { $0["unfamiliar"] = "value" } == [])
         #expect(try faults(changingDownload: "unfamiliar", to: 1) == [])
