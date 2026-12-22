@@ -21,7 +21,7 @@ USB Loader GX.hbarecipe/
 
 `Contents/Resources/<language>.lproj/Recipe.strings` contains localized user-facing text referenced by keys in the manifest. English (`en.lproj`) is required. Other languages are optional and can be partial.
 
-The manifest and each `Recipe.strings` must be a regular file, not a symbolic link or anything else in its place. A package contains no other files and no links. File and folder names must match the layout exactly, including uppercase and lowercase letters. The `.DS_Store` files that Finder adds, inside a package or beside it in `Recipes`, are the one exception: they are ignored.
+The manifest and each `Recipe.strings` must be a regular file, not a symbolic link or anything else in its place. A package contains no other files and no symbolic links. File and folder names must match the layout exactly, including uppercase and lowercase letters. The `.DS_Store` files that Finder adds, inside a package or beside it in `Recipes`, are the one exception: they are ignored.
 
 ## Recipe purpose
 
