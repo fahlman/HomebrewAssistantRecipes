@@ -22,7 +22,7 @@ public struct RecipeCatalog {
     public init(directory: URL) throws {
         let packages = try FileManager.default
             .contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-            .filter { $0.lastPathComponent != ".DS_Store" }
+            .filter { try !RecipePackage.isFinderFile($0) }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
             .map { try RecipePackage(at: $0) }
 
