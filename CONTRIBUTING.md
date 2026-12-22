@@ -2,7 +2,7 @@
 
 Thank you for helping improve the Homebrew Assistant recipe catalog.
 
-This repository contains public recipe packages used by Homebrew Assistant. Recipes describe how Homebrew Assistant can safely fetch, verify, and install third-party Wii homebrew from its original sources.
+This repository contains public recipe packages for Homebrew Assistant. Recipes describe how Homebrew Assistant can safely fetch, verify, and install third-party Wii homebrew from its original sources.
 
 Recipes do not contain bundled homebrew binaries.
 
@@ -14,7 +14,7 @@ Please read these files before opening a pull request:
 - [SECURITY.md](SECURITY.md)
 - [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md)
 
-Homebrew Assistant installs recipes through its official recipe catalog. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
+Homebrew Assistant will install recipes only through its official recipe catalog, and it can't load recipes yet, as the README's [status](README.md#status) says. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
 
 ## Recipe package layout
 
@@ -73,6 +73,7 @@ Public recipes must follow the reference's [recipe requirements](Homebrew%20Assi
 
 - download from a source the upstream project controls
 - avoid bundling third-party homebrew binaries
+- leave Wilbrand, HackMii, and any other exploit setup to the app, which controls them itself
 
 ## Download URLs
 

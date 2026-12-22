@@ -1,14 +1,18 @@
 # Homebrew Assistant Recipes
 
-This repository contains public recipe packages used by Homebrew Assistant.
+This repository contains public recipe packages for Homebrew Assistant.
 
 Recipes describe how Homebrew Assistant can safely fetch, verify, and install third-party Wii homebrew from its original sources. Recipes do not contain bundled homebrew binaries.
 
+## Status
+
+Homebrew Assistant can't load these recipes yet. That is planned for version 1.2 of the app. Until then, this repository is where recipes are written and reviewed.
+
 ## Do not install recipe packages manually
 
-Recipe packages in this repository are used by Homebrew Assistant's official recipe catalog. They are not installed by downloading or opening a `.hbarecipe` folder directly.
+Recipe packages in this repository are for Homebrew Assistant's official recipe catalog. They are not installed by downloading or opening a `.hbarecipe` folder directly.
 
-To install homebrew, open Homebrew Assistant and select the app you want in the Choose Homebrew step.
+Once Homebrew Assistant can load recipes, you will install homebrew by selecting it in the app's Choose Homebrew step.
 
 ## Repository layout
 
