@@ -6,7 +6,7 @@ Recipes are metadata. They describe how Homebrew Assistant can fetch, verify, an
 
 ## Supported security model
 
-Homebrew Assistant will install recipes only through its official recipe catalog. It can't load recipes yet, as the README's [status](README.md#status) says.
+Homebrew Assistant will load recipes only from its official recipe catalog. It can't load them yet, as the README's [status](README.md#status) says.
 
 Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
 
@@ -99,9 +99,9 @@ Before accepting a recipe, maintainers should check that:
 
 Do not download recipe packages from this repository and attempt to install them manually.
 
-Once Homebrew Assistant can load recipes, you will install homebrew by selecting it in the app's Choose Homebrew step.
+Once Homebrew Assistant can load recipes, you will choose homebrew from its verified catalog in the app and decide when to save it to your SD card.
 
-If you downloaded a `.hbarecipe` directory manually, do not treat it as installable. Homebrew Assistant uses the official recipe catalog as the trusted installation path.
+If you downloaded a `.hbarecipe` directory manually, do not treat it as installable. Homebrew Assistant will trust only recipes from its official recipe catalog.
 
 ## Scope
 

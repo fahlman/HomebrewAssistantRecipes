@@ -14,7 +14,7 @@ Please read these files before opening a pull request:
 - [SECURITY.md](SECURITY.md)
 - [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md)
 
-Homebrew Assistant will install recipes only through its official recipe catalog, and it can't load recipes yet, as the README's [status](README.md#status) says. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
+Homebrew Assistant will load recipes only from its official recipe catalog, and it can't load them yet, as the README's [status](README.md#status) says. Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
 
 ## Recipe package layout
 

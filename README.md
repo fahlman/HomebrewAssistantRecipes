@@ -12,7 +12,7 @@ Homebrew Assistant can't load these recipes yet. That is planned for version 1.2
 
 Recipe packages in this repository are for Homebrew Assistant's official recipe catalog. They are not installed by downloading or opening a `.hbarecipe` folder directly.
 
-Once Homebrew Assistant can load recipes, you will install homebrew by selecting it in the app's Choose Homebrew step.
+Once Homebrew Assistant can load recipes, you will choose homebrew from its verified catalog in the app and decide when to save it to your SD card.
 
 ## Repository layout
 
@@ -26,7 +26,7 @@ Homebrew Assistant Recipes/Recipes/
                 └── Recipe.strings
 ```
 
-A `.hbarecipe` directory is a Homebrew Assistant recipe package. It uses a macOS-style `Contents` layout for clarity, but Homebrew Assistant installs recipes only from the official recipe catalog.
+A `.hbarecipe` directory is a Homebrew Assistant recipe package. It uses a macOS-style `Contents` layout for clarity, but Homebrew Assistant will load recipes only from its official recipe catalog.
 
 ## What recipes do
 
@@ -43,7 +43,7 @@ The downloaded ZIP file's own folders decide where its files go on the SD card. 
 
 Homebrew Assistant does not trust a recipe simply because it exists in this repository or because its manifest follows the recipe format.
 
-The app is expected to install recipes through its official recipe catalog. Local recipe package import is not supported. Downloading a `.hbarecipe` folder manually is not the supported installation path.
+The app will load recipes only from its official recipe catalog. Local recipe package import is not supported. Downloading a `.hbarecipe` folder manually is not the supported installation path.
 
 Recipe packages should be reviewed, validated, and distributed through the official catalog process before Homebrew Assistant presents them to users.
 
