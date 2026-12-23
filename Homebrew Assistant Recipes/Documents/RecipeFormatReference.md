@@ -178,6 +178,8 @@ A recipe is invalid if any of these is true, after leaving out Finder's `.DS_Sto
 
 A value of the wrong type counts as missing. Text counts as empty when it has only whitespace, such as spaces, tabs, or line breaks.
 
+Percent-encoding makes no difference to two of these rules: a `.` or `..` folder in `download.baseURL`, and a `/` or `\` in `download.filename`, are refused either way.
+
 | Problem | Why it matters |
 |---|---|
 | The `Recipes` folder contains anything that is not a `.hbarecipe` folder | Every item in the catalog must be a recipe. |
