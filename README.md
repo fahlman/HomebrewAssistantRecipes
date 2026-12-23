@@ -10,61 +10,26 @@ Homebrew Assistant can't load these recipes yet. That is planned for version 1.2
 
 ## Do not install recipe packages manually
 
-Recipe packages in this repository are for Homebrew Assistant's official recipe catalog. They are not installed by downloading or opening a `.hbarecipe` folder directly.
+Downloading or opening a recipe package from this repository doesn't install anything. Homebrew Assistant will load recipes only from its official recipe catalog, as [SECURITY.md](SECURITY.md#supported-security-model) explains.
 
-Once Homebrew Assistant can load recipes, you will choose homebrew from its verified catalog in the app and decide when to save it to your SD card.
-
-## Repository layout
-
-```text
-Homebrew Assistant Recipes/Recipes/
-└── USB Loader GX.hbarecipe/
-    └── Contents/
-        ├── Recipe.plist
-        └── Resources/
-            └── en.lproj/
-                └── Recipe.strings
-```
-
-A `.hbarecipe` directory is a Homebrew Assistant recipe package. It uses a macOS-style `Contents` layout for clarity, but Homebrew Assistant will load recipes only from its official recipe catalog.
+Once it can, you will choose homebrew from that catalog in the app and decide when to save it to your SD card.
 
 ## What recipes do
 
-A recipe can describe:
+Each recipe is a folder in [Homebrew Assistant Recipes/Recipes](Homebrew%20Assistant%20Recipes/Recipes) that describes:
 
 - the user-facing name and summary for a homebrew app
 - where the app should be downloaded from
 - how the download should be verified
 - which other recipes it needs or recommends
 
-The downloaded ZIP file's own folders decide where its files go on the SD card. Recipes are metadata. They are not the homebrew app itself.
-
-## Trust and security model
-
-Homebrew Assistant does not trust a recipe simply because it exists in this repository or because its manifest follows the recipe format.
-
-The app will load recipes only from its official recipe catalog. Local recipe package import is not supported. Downloading a `.hbarecipe` folder manually is not the supported installation path.
-
-Recipe packages should be reviewed, validated, and distributed through the official catalog process before Homebrew Assistant presents them to users.
+[RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md) defines the format, including which files in a download are installed.
 
 ## Contributing recipes
 
-Recipe contributions are welcome.
+Recipe contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Before opening a pull request, read:
-
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [SECURITY.md](SECURITY.md)
-- [RecipeFormatReference.md](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md)
-
-At minimum, public recipes should:
-
-- use stable upstream download URLs
-- include SHA-256 checksums for remote downloads
-- use a ZIP file whose files to install are under `apps/` or `wads/`
-- avoid ZIP files with absolute paths or parent-directory traversal
-- include English recipe strings
-- avoid bundling third-party homebrew binaries
+To report a security problem, follow [SECURITY.md](SECURITY.md#reporting-a-vulnerability) instead of opening a public issue.
 
 ## License
 

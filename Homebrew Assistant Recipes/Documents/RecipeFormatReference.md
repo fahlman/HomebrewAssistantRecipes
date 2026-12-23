@@ -1,10 +1,10 @@
 # Homebrew Assistant Recipe Format Reference
 
-This document describes the public Homebrew Assistant recipe package format for contributors who want to create or review recipes.
+This document describes the public Homebrew Assistant recipe package format for contributors who want to create or review recipes. It owns the format's rules: other documents link here instead of repeating them.
 
 ## Package layout
 
-Every item in the `Recipes` folder is a recipe package. A package uses this layout:
+Every item in the `Recipes` folder is a recipe package: a folder with the `.hbarecipe` extension. A package uses this layout:
 
 ```text
 USB Loader GX.hbarecipe/
@@ -25,9 +25,7 @@ The manifest and each `Recipe.strings` must be a regular file, not a symbolic li
 
 ## Recipe purpose
 
-A recipe package is a bundle directory with the `.hbarecipe` extension. Its canonical manifest is `Contents/Recipe.plist`.
-
-Recipes are declarative metadata. They are not the homebrew app itself, and they must not contain bundled homebrew binaries or files. Third-party homebrew files should come from their original source.
+Recipes are declarative metadata. They are not the homebrew app itself, and they must not contain its files, which come from their original source.
 
 Recipes let Homebrew Assistant support homebrew apps without hard-coding every app-specific workflow into the app binary.
 
@@ -82,10 +80,12 @@ This example shows the basic shape of a recipe. Public recipes must include a SH
 
 ## Top-level keys
 
+[Recipe requirements](#recipe-requirements) has the rules for each value.
+
 | Key | Type | Required | Description |
 |---|---:|---:|---|
-| `schemaVersion` | Integer | Yes | Version of the recipe format used by this file. Use whole numbers only. The current schema version is `1`. |
-| `id` | String | Yes | Stable machine-readable identifier for the recipe. Use lowercase ASCII letters, numbers, and hyphens only. |
+| `schemaVersion` | Integer | Yes | Version of the recipe format used by this file. The current schema version is `1`. |
+| `id` | String | Yes | Stable machine-readable identifier for the recipe. Other recipes use it to refer to this one. |
 | `name` | String | Yes | Literal display name of the homebrew app or project, such as `USB Loader GX` or `Priiloader`. Homebrew app names are treated as proper names and should not usually be localized. |
 | `summaryKey` | String | Yes | Localization key for the short user-facing recipe summary. Match the recipe `id` in localization keys where practical. |
 | `requiredRecipeIDs` | Array of strings | Yes | Recipe IDs that this recipe depends on. Use an empty array when there are none. |
@@ -96,9 +96,7 @@ Keys that this reference does not define are ignored, both here and in the `down
 
 ## Localized strings
 
-Recipe names should be literal, non-localized project names stored in `name`.
-
-Localized user-facing prose should use keys that resolve through `Contents/Resources/<language>.lproj/Recipe.strings`.
+Localized user-facing prose uses keys that resolve through `Contents/Resources/<language>.lproj/Recipe.strings`. These files supply text only, never install behavior.
 
 | Field | Purpose |
 |---|---|
@@ -112,7 +110,7 @@ Example `Recipe.strings`:
 
 ## Related recipes
 
-Every recipe must include `requiredRecipeIDs` and `recommendedRecipeIDs`, even when they are empty.
+Every recipe has both arrays, even when they are empty:
 
 ```xml
 <key>requiredRecipeIDs</key>
@@ -122,22 +120,10 @@ Every recipe must include `requiredRecipeIDs` and `recommendedRecipeIDs`, even w
 <array/>
 ```
 
-Both arrays contain recipe `id` values, not display names or filenames.
+Both contain recipe `id` values, not display names or filenames:
 
-### `requiredRecipeIDs`
-
-`requiredRecipeIDs` lists recipe IDs that are required for the selected recipe to work correctly.
-
-### `recommendedRecipeIDs`
-
-`recommendedRecipeIDs` lists optional related recipe IDs.
-
-### Related recipe rules
-
-- Referenced IDs must match known recipe `id` values.
-- A recipe must not reference its own `id`.
-- Duplicate IDs in the same array are invalid.
-- The same ID must not appear in both `requiredRecipeIDs` and `recommendedRecipeIDs` for the same recipe.
+- `requiredRecipeIDs` lists the recipes that the selected recipe needs to work correctly.
+- `recommendedRecipeIDs` lists optional related recipes.
 
 ## `download` dictionary
 
@@ -161,37 +147,27 @@ Homebrew Assistant forms the download URL by appending `filename` to `baseURL`.
 
 | Key | Type | Required | Description |
 |---|---:|---:|---|
-| `baseURL` | String | Yes | HTTPS base URL for the download. Must end with `/` and must not contain a query string or a fragment. |
-| `filename` | String | Yes | ZIP filename exactly as it appears in the valid download URL. Must be a filename only, not a path. |
-| `checksumSHA256` | String | Yes | Lowercase SHA-256 checksum for the downloaded ZIP file. Must be exactly 64 hexadecimal characters. |
+| `baseURL` | String | Yes | HTTPS address of the folder that holds the ZIP file. |
+| `filename` | String | Yes | ZIP filename exactly as it appears in the valid download URL. |
+| `checksumSHA256` | String | Yes | SHA-256 checksum of the ZIP file. The contributing guide says [how to calculate it](../../CONTRIBUTING.md#checksums). |
 
-`filename` must end in `.zip`, case-insensitively.
-
-`checksumSHA256` must match the downloaded ZIP file.
-
-To generate a SHA-256 checksum on macOS:
-
-```zsh
-shasum -a 256 exampleapp.zip
-```
-
-Use the 64-character hexadecimal digest as `checksumSHA256`.
+[Recipe requirements](#recipe-requirements) has the rules for each value.
 
 ## Archive layout
 
-The downloaded ZIP file determines the SD card layout.
+The downloaded ZIP file determines the SD card layout. A recipe doesn't choose where files go.
 
 | ZIP content | Behavior |
 |---|---|
 | `apps/<homebrew-app-folder>/...` | Copied to the same relative path on the SD card. |
 | `wads/<file>.wad` | Copied to the same relative path on the SD card. |
-| Anything outside `apps/` or `wads/` | Not treated as installable recipe content. |
-| Absolute paths or paths containing `../` | Invalid. |
-| Symbolic links or hard links | Invalid. |
+| Anything else, including folders and other kinds of files in `wads/` | Not installed. |
+| Absolute paths or paths containing `../` | Makes the whole ZIP file invalid. |
+| Symbolic links or hard links | Makes the whole ZIP file invalid. |
 
 ## Versioning rules
 
-`schemaVersion` is the only version key in the recipe format.
+`schemaVersion` is the only version key in the recipe format. It changes only when the format does, not with the recipe or the homebrew.
 
 A new homebrew release should be represented by an updated recipe with a current `download` dictionary and checksum.
 
@@ -208,7 +184,7 @@ A value of the wrong type counts as missing. Text counts as empty when it has on
 | The package, or anything in it, is a symbolic link | A link could stand in for a file outside the package. |
 | `Contents/Recipe.plist` is missing or is not a valid property list with a dictionary at its top level | A recipe cannot be read without its manifest. |
 | `schemaVersion` is missing, is not an integer, or is unsupported | Prevents parsing incompatible recipe formats. |
-| `id` is missing, is empty, is not unique, or uses unsupported characters | Recipes need stable identifiers. |
+| `id` is missing, is empty, is not unique, or uses anything but lowercase ASCII letters, numbers, and hyphens | Recipes need stable identifiers. |
 | `name` is missing or empty | Recipes need a stable literal display name. |
 | `summaryKey` is missing or empty | Recipes need a localized summary for the UI. |
 | `Contents/Resources/en.lproj/Recipe.strings` is missing, or its text for `summaryKey` is missing or empty | Every recipe needs at least an English summary. |
@@ -223,7 +199,10 @@ A value of the wrong type counts as missing. Text counts as empty when it has on
 | `download.baseURL` is missing, is not a valid HTTPS address, does not end with `/`, or contains a query string or a fragment | Keeps download URL construction simple and safe. |
 | `download.filename` is missing, contains `/` or `\`, is not a valid file name, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
 | `download.baseURL` followed by `download.filename` is not a valid address for that file | Homebrew Assistant downloads from exactly that address. |
-| `download.checksumSHA256` is missing, is not lowercase hexadecimal, or is not exactly 64 characters | Prevents silent tampering or corrupted downloads. |
+| `download.checksumSHA256` is missing, is not lowercase hexadecimal, is not exactly 64 characters, or does not match the ZIP file | Prevents silent tampering or corrupted downloads. |
+| The ZIP file is invalid under [Archive layout](#archive-layout) | An unsafe path or link could write outside the allowed folders on the SD card. |
+
+The recipe check doesn't download anything, so the last row, and whether the checksum matches the ZIP file, are [checked by hand](../../CONTRIBUTING.md#looking-inside-the-zip-file). That check can't find hard links.
 
 ## Example: Priiloader Launcher requires Priiloader Installer
 

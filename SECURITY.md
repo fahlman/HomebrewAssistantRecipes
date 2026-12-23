@@ -8,7 +8,7 @@ Recipes are metadata. They describe how Homebrew Assistant can fetch, verify, an
 
 Homebrew Assistant will load recipes only from its official recipe catalog. It can't load them yet, as the README's [status](README.md#status) says.
 
-Local recipe package import is not supported. Downloading or opening a `.hbarecipe` directory manually is not the supported installation path.
+It will not import recipe packages from anywhere else. Do not download a `.hbarecipe` directory from this repository and try to install it. If you already have one, do not treat it as installable.
 
 A recipe is not trusted simply because:
 
@@ -19,22 +19,6 @@ A recipe is not trusted simply because:
 
 Recipe packages must be reviewed, validated, and distributed through the official catalog process before Homebrew Assistant presents them to users.
 
-## Recipe package layout
-
-Recipe packages use this layout:
-
-```text
-Homebrew Assistant Recipes/Recipes/
-└── USB Loader GX.hbarecipe/
-    └── Contents/
-        ├── Recipe.plist
-        └── Resources/
-            └── en.lproj/
-                └── Recipe.strings
-```
-
-The `.hbarecipe` directory is a repository package format. It is not a user-installable package format.
-
 ## Reporting a vulnerability
 
 Please report suspected security issues privately. Do not describe them in a public issue.
@@ -43,9 +27,7 @@ Security issues may include:
 
 - a recipe that downloads from an unofficial or compromised source
 - a recipe checksum that does not match the intended upstream release
-- a download that would write outside `apps/` or `wads/` on the SD card
-- path traversal such as `../` in a ZIP file's paths
-- absolute paths in a ZIP file
+- a ZIP file that could write outside `apps/` or `wads/` on the SD card, for example through an absolute path, `../`, or a link
 - unexpected archive contents that could affect installation safety
 - malicious or misleading recipe metadata
 - a supply-chain concern involving an upstream homebrew project
@@ -81,28 +63,15 @@ Use a private security report for issues that could cause unsafe downloads, unsa
 
 Maintainers should review recipe changes for both correctness and safety.
 
-Before accepting a recipe, maintainers should check that:
+Before accepting a recipe, maintainers should run the [recipe check](CONTRIBUTING.md#checking-your-recipe), which finds recipes that break the format's rules. Building the checker runs its code on your Mac, so build it from this repository's `main`, not from the pull request, and give it the path to the pull request's `Recipes` folder. If the pull request changes the checker itself, review those changes before running them.
+
+Then they should check what the recipe check can't:
 
 - the download URL points to the intended upstream source
-- every remote download has a SHA-256 checksum
-- checksums match the intended upstream release
-- the download is a ZIP file
-- the files to install are under `apps/` or `wads/` in the ZIP file
-- paths in the ZIP file are not absolute
-- paths in the ZIP file do not contain `../`
-- the ZIP file contains no symbolic links
-- the recipe follows the rest of the [format reference](Homebrew%20Assistant%20Recipes/Documents/RecipeFormatReference.md#recipe-requirements)
-- English localization strings are present
-- the recipe does not bundle third-party homebrew binaries
+- the checksum matches the intended upstream release
+- the ZIP file passes the check in [Looking inside the ZIP file](CONTRIBUTING.md#looking-inside-the-zip-file)
+- the pull request does not add third-party homebrew binaries
 - the recipe does not provide, replace, or change Wilbrand, HackMii, or another exploit setup
-
-## User guidance
-
-Do not download recipe packages from this repository and attempt to install them manually.
-
-Once Homebrew Assistant can load recipes, you will choose homebrew from its verified catalog in the app and decide when to save it to your SD card.
-
-If you downloaded a `.hbarecipe` directory manually, do not treat it as installable. Homebrew Assistant will trust only recipes from its official recipe catalog.
 
 ## Scope
 
