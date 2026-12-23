@@ -160,7 +160,7 @@ The downloaded ZIP file determines the SD card layout. A recipe doesn't choose w
 | ZIP content | Behavior |
 |---|---|
 | `apps/<homebrew-app-folder>/...` | Copied to the same relative path on the SD card. |
-| `wads/<file>.wad`; `.WAD` counts the same | Copied to the same relative path on the SD card. |
+| `wads/<file>.wad`, with `.wad` in any mix of capital and small letters | Copied to the same relative path on the SD card. |
 | Anything else, including folders and other kinds of files in `wads/` | Not installed. |
 | Absolute paths or paths containing `../` | Makes the whole ZIP file invalid. |
 | Symbolic links or hard links | Makes the whole ZIP file invalid. |
