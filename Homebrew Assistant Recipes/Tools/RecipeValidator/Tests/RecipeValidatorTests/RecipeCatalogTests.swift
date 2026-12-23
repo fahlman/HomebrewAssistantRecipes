@@ -278,9 +278,20 @@ struct RecipeCatalogTests {
         "https://example.com/my releases/",
         "https://example.com/#/",
         "https://example.com/releases/exampleapp.zip#/",
+        "https://user@example.com/releases/",
+        "https://user:password@example.com/releases/",
+        "https://example.com/releases/../",
+        "https://example.com/releases/./",
+        "https://example.com/releases/%2E%2e/",
+        "https://example.com/releases%2F..%2F/",
     ])
     func reportsAnUnusableBaseURL(_ url: String) throws {
         #expect(try faults(changingDownload: "baseURL", to: url) == [.baseURLNotUsable(url)])
+    }
+
+    @Test(arguments: ["https://example.com/", "https://example.com:8443/v1.0..2/", "https://example.com/my%20releases/"])
+    func acceptsBaseURL(_ url: String) throws {
+        #expect(try faults(changingDownload: "baseURL", to: url) == [])
     }
 
     @Test(arguments: ["exampleapp.7z", "exampleapp", "files/exampleapp.zip", "..\\exampleapp.zip", "..%2Fexampleapp.zip", "example%.zip"])
