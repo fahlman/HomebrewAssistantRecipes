@@ -64,6 +64,18 @@ struct ValidateRecipesTests {
         #expect(result.errors == "")
     }
 
+    @Test func keepsEachProblemOnOneLine() throws {
+        try catalog.add(TemporaryCatalog.manifest())
+        try catalog.write("", to: "Example App.hbarecipe/first\nsecond\u{1B}\u{202E}third")
+        let result = try validateRecipes(path)
+        #expect(result.exitCode == 1)
+        #expect(result.output == """
+            Example App.hbarecipe: contains first\\u{A}second\\u{1B}\\u{202E}third, which is not part of a recipe package
+            Recipes checked: 1. Problems found: 1.
+
+            """)
+    }
+
     @Test func stopsWithoutExactlyOneFolder() throws {
         let usage = "Usage: validate-recipes <path to the Recipes folder>\n"
         for result in [try validateRecipes(), try validateRecipes(path, path)] {
@@ -97,5 +109,16 @@ struct ValidateRecipesTests {
         #expect(result.exitCode == 2)
         #expect(result.output == "")
         #expect(result.errors.hasPrefix("Can't read \(file): "))
+    }
+
+    @Test func keepsAnErrorOnOneLine() throws {
+        let package = "Two\nlines.hbarecipe"
+        try catalog.add(TemporaryCatalog.manifest(), as: package)
+        try catalog.setPermissions(0, of: "\(package)/Contents/Recipe.plist")
+        let result = try validateRecipes(path)
+        #expect(result.exitCode == 2)
+        #expect(result.output == "")
+        #expect(result.errors.hasPrefix("Can't read Two\\u{A}lines.hbarecipe/Contents/Recipe.plist: "))
+        #expect(result.errors.count { $0.isNewline } == 1)
     }
 }
