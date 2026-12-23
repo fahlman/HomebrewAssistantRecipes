@@ -34,6 +34,8 @@ struct ValidateRecipesTests {
         let outputData = try output.fileHandleForReading.readToEnd() ?? Data()
         let errorData = try errors.fileHandleForReading.readToEnd() ?? Data()
         process.waitUntilExit()
+        // A crash also has a status number, which could match an exit code.
+        #expect(process.terminationReason == .exit)
         return Result(
             exitCode: process.terminationStatus,
             output: String(decoding: outputData, as: UTF8.self),

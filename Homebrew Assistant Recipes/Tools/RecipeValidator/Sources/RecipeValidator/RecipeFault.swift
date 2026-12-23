@@ -39,7 +39,7 @@ extension RecipeFault: CustomStringConvertible {
         case .unexpectedFile(let path):
             "contains \(path), which is not part of a recipe package"
         case .malformedFile(let path):
-            "\(path) is not a valid property list"
+            "\(path) is not a valid list of keys and values"
         case .missingOrWrongType(let key, let expected):
             "\(key) is missing or is not \(expected)"
         case .empty(let key):
