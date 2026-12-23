@@ -49,7 +49,7 @@ extension RecipeFault: CustomStringConvertible {
         case .unsupportedIDCharacters(let id):
             "id \"\(id)\" may contain only lowercase ASCII letters, numbers, and hyphens"
         case .baseURLNotUsable(let url):
-            "download.baseURL \"\(url)\" must be an HTTPS address that ends with / and has no query string or fragment"
+            "download.baseURL \"\(url)\" must be an HTTPS address that ends with / and has no user name, password, . or .. folder, query string, or fragment"
         case .filenameNotAZIP(let filename):
             "download.filename \"\(filename)\" must be a valid name for one .zip file, not a path"
         case .downloadURLNotUsable(let url):

@@ -77,9 +77,16 @@ struct RecipeManifest {
     private static func folderPath(ofBaseURL text: String) -> String? {
         guard let url = URLComponents(string: text, encodingInvalidCharacters: false),
               url.scheme?.lowercased() == "https", url.host?.isEmpty == false,
-              url.query == nil, url.fragment == nil, url.percentEncodedPath.hasSuffix("/")
+              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+              url.percentEncodedPath.hasSuffix("/"), namesOneFolder(url.percentEncodedPath)
         else { return nil }
         return url.percentEncodedPath
+    }
+
+    /// False when a part of the path is `.` or `..`, because the path must name its folder directly.
+    private static func namesOneFolder(_ path: String) -> Bool {
+        guard let path = path.removingPercentEncoding else { return false }
+        return !path.split { $0 == "/" || $0 == "\\" }.contains { $0 == "." || $0 == ".." }
     }
 
     /// Decoded before the check for a path, because that is the name the file has.

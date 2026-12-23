@@ -197,7 +197,7 @@ A value of the wrong type counts as missing. Text counts as empty when it has on
 | A related recipe array contains duplicate IDs | Prevents duplicate prompts or suggestions. |
 | The same ID appears in both `requiredRecipeIDs` and `recommendedRecipeIDs` | A related recipe should not be both required and recommended by the same recipe. |
 | `download` is missing or is not a dictionary | Every recipe must reference exactly one ZIP download. |
-| `download.baseURL` is missing, is not a valid HTTPS address, does not end with `/`, or contains a query string or a fragment | Keeps download URL construction simple and safe. |
+| `download.baseURL` is missing, is not a valid HTTPS address, does not end with `/`, or contains a user name, a password, a `.` or `..` folder, a query string, or a fragment | Keeps download URL construction simple and safe. |
 | `download.filename` is missing, contains `/` or `\`, is not a valid file name, or does not end in `.zip` case-insensitively | Homebrew Assistant supports ZIP downloads only. |
 | `download.baseURL` followed by `download.filename` is not a valid address for that file | Homebrew Assistant downloads from exactly that address. |
 | `download.checksumSHA256` is missing, is not lowercase hexadecimal, is not exactly 64 characters, or does not match the ZIP file | Prevents silent tampering or corrupted downloads. |
