@@ -160,7 +160,7 @@ The downloaded ZIP file determines the SD card layout. A recipe doesn't choose w
 | ZIP content | Behavior |
 |---|---|
 | `apps/<homebrew-app-folder>/...` | Copied to the same relative path on the SD card. |
-| `wads/<file>.wad`; `.WAD` counts the same | Copied to the same relative path on the SD card. |
+| `wads/<file>.wad`, with `.wad` in any mix of capital and small letters | Copied to the same relative path on the SD card. |
 | Anything else, including folders and other kinds of files in `wads/` | Not installed. |
 | Absolute paths or paths containing `../` | Makes the whole ZIP file invalid. |
 | Symbolic links or hard links | Makes the whole ZIP file invalid. |
@@ -177,6 +177,8 @@ A new homebrew release should be represented by an updated recipe with a current
 A recipe is invalid if any of these is true, after leaving out Finder's `.DS_Store` files.
 
 A value of the wrong type counts as missing. Text counts as empty when it has only whitespace, such as spaces, tabs, or line breaks.
+
+Percent-encoding makes no difference to two of these rules: a `.` or `..` folder in `download.baseURL`, and a `/` or `\` in `download.filename`, are refused either way.
 
 | Problem | Why it matters |
 |---|---|
